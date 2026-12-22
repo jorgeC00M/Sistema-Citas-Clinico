@@ -1,0 +1,163 @@
+# 02 — Plataforma (SaaS)
+
+Cómo se crean, configuran, cobran y administran las organizaciones que usan el sistema.
+
+Prefijo de requisitos: **PLT**.
+
+---
+
+## En breve
+
+| | |
+|---|---|
+| **Qué resuelve** | Alta de clínicas, planes, cobro mensual y configuración |
+| **Módulo de código** | `plataforma` |
+| **Depende de** | Ninguno de negocio |
+| **En el MVP (M0–M6)** | PLT-01 a 09, 11, 12, 15 (carga inicial) y 18 |
+| **Después** | Cambio de plan, superadmin completo, cancelación, licencias (PLT-10, 13, 14, 16, 17, 19) |
+| **Lo que no puede fallar** | Al vencer un plan nunca se borran datos |
+
+---
+
+## 1. Actores
+
+| Actor | Descripción |
+|---|---|
+| **Superadministrador** | Equipo de ProLlajta. Gestiona organizaciones, planes, cobros y soporte. |
+| **Dueño / Administrador de organización** | El médico que trabaja solo o el administrador de la clínica. Configura todo dentro de su organización. |
+
+## 2. Modelo de datos
+
+```
+plan (global)
+  id, codigo (GRATIS|PROFESIONAL|CLINICA), nombre, precio_mensual_centavos, precio_anual_centavos,
+  max_profesionales, max_sedes, max_citas_mes (null = ilimitado), max_whatsapp_mes, activo
+
+plan_funcion (global)
+  plan_id, funcion (enum), habilitada
+
+organizacion
+  id, nombre, slug (único, para la URL pública), tipo (CONSULTORIO|CLINICA),
+  perfil (MEDICO|ODONTOLOGICO|MIXTO|OTRO), modulos (enum[]),
+  nit (opcional), razon_social, telefono, email, logo_url, color_primario,
+  zona_horaria (default America/La_Paz), moneda (default BOB), pais (default BO),
+  estado (PRUEBA|ACTIVA|SUSPENDIDA|CANCELADA), prueba_hasta, creado_en
+
+suscripcion
+  id, organizacion_id, plan_id, periodo (MENSUAL|ANUAL), inicio, fin,
+  estado (VIGENTE|VENCIDA|CANCELADA), renovacion_automatica
+
+pago_suscripcion
+  id, organizacion_id, suscripcion_id, monto_centavos, metodo (QR|TRANSFERENCIA|EFECTIVO),
+  referencia, comprobante_url, estado (PENDIENTE|CONFIRMADO|RECHAZADO), confirmado_por, confirmado_en
+
+configuracion_organizacion   (1 a 1 con organizacion; ver sección 5)
+
+uso_mensual
+  organizacion_id, mes (aaaa-mm), citas_creadas, whatsapp_enviados, sms_enviados
+```
+
+## 3. Planes propuestos (precios a validar)
+
+| Función | **Gratis** | **Profesional** | **Clínica** |
+|---|---|---|---|
+| Precio orientativo | Bs 0 | Bs 120/mes | Bs 350/mes (+ Bs 60 por profesional extra sobre 5) |
+| Profesionales | 1 | 1 | hasta 5 incluidos |
+| Sedes | 1 | 2 | ilimitadas |
+| Citas al mes | 60 | ilimitadas | ilimitadas |
+| Página pública de reservas | ✓ (con marca ProLlajta) | ✓ (sin marca) | ✓ (sin marca, colores propios) |
+| Recordatorios por email | ✓ | ✓ | ✓ |
+| Recordatorios por WhatsApp | — | 300/mes | 1.500/mes |
+| Ficha clínica básica | ✓ | ✓ | ✓ |
+| Adelanto con QR | — | ✓ | ✓ |
+| Lista de espera automática | — | ✓ | ✓ |
+| Caja y reportes | básico | ✓ | ✓ + comisiones por profesional |
+| Recursos (sillones, salas) | — | — | ✓ |
+| Odontograma | — | ✓ | ✓ |
+| Soporte | email | WhatsApp | WhatsApp prioritario |
+
+Prueba gratuita: **30 días del plan Profesional** al registrarse. Al terminar, pasa a Gratis si no paga (no se bloquea ni se pierden datos).
+
+Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, LISTA_ESPERA, CAJA, REPORTES_AVANZADOS, RECURSOS, MULTISEDE, ODONTOGRAMA, COMISIONES, API_EXTERNA`.
+
+## 4. Requisitos
+
+### Registro y alta
+- **PLT-01** Registro público en `/registro`: nombre, email, teléfono, contraseña, tipo (consultorio o clínica), especialidad principal, ciudad. Crea organización en estado `PRUEBA`, usuario dueño y suscripción de prueba.
+- **PLT-02** Verificación del email (enlace válido 24 h). Sin verificar puede configurar pero **no publicar** su página de reservas.
+- **PLT-03** Asistente de configuración inicial (5 pasos, se puede saltar y retomar):
+  1. Datos del consultorio (nombre, dirección, mapa, logo).
+  2. Perfil profesional (foto, especialidad, matrícula, biografía corta).
+  3. Servicios (con plantillas por especialidad: ej. odontología ofrece "Consulta y diagnóstico 30 min", "Limpieza 45 min", "Curación 40 min", "Endodoncia 90 min").
+  4. Horario semanal.
+  5. Publicar: muestra el enlace `prollajta.bo/r/{slug}` y botones "Copiar", "Compartir por WhatsApp", "Descargar QR para imprimir".
+- **PLT-04** El `slug` se sugiere desde el nombre (`dr-juan-perez`), es único, editable una vez cada 30 días; los slugs anteriores redirigen 90 días.
+
+### Suscripción y cobro
+- **PLT-05** La organización ve su plan, uso del mes (citas, WhatsApp) y fecha de vencimiento en `Configuración → Plan`.
+- **PLT-06** Pago de suscripción: QR (vía pasarela, confirmación automática por webhook) o transferencia/QR manual con subida de comprobante (confirmación manual del superadmin).
+- **PLT-07** Avisos de vencimiento a los 7, 3 y 1 días, y el día del vencimiento (email + aviso en el panel).
+- **PLT-08** Tras el vencimiento: 7 días de gracia con aviso permanente; luego baja automática a plan Gratis. Las funciones que excedan el plan se desactivan, **nunca se borran datos**. Las citas ya reservadas se mantienen.
+- **PLT-09** Límites: al llegar al 80 % del cupo (citas o WhatsApp) se avisa; al 100 %, en Gratis se cierran nuevas reservas online (el panel sigue funcionando); en WhatsApp se pasa a email automáticamente.
+- **PLT-10** Cambio de plan inmediato al subir (cobro prorrateado); al bajar, aplica en la siguiente renovación.
+
+### Administración de la plataforma
+- **PLT-11** Panel de superadmin: lista de organizaciones con filtros (estado, plan, ciudad, especialidad), detalle, uso, pagos.
+- **PLT-12** Acciones: confirmar/rechazar pago manual, extender prueba, cambiar plan, suspender (con motivo), reactivar.
+- **PLT-13** "Entrar como" (impersonar) a una organización **solo en modo lectura**, con motivo obligatorio, registrado en auditoría y visible para el dueño de la organización. No permite ver notas clínicas.
+- **PLT-14** Métricas globales: organizaciones activas, nuevas por semana, conversión prueba → pago, citas creadas, tasa de inasistencia promedio, WhatsApp enviados (costo).
+- **PLT-15** Gestión de catálogos globales: especialidades, plantillas de servicios por especialidad, feriados nacionales de Bolivia y departamentales (ej. 14 de septiembre en Cochabamba), plantillas de mensajes base.
+- **PLT-16** Avisos globales (banner en todos los paneles, ej. "Mantenimiento el domingo 02:00–03:00").
+
+### Módulos por tipo de cliente
+- **PLT-18** El mismo sistema sirve a clínicas médicas y odontológicas. Al registrarse se elige el `perfil` y se activan sus módulos (por ejemplo, odontograma en las odontológicas). Un módulo solo es visible si está activo en la organización **y** lo permite su plan. Desactivarlo lo oculta sin borrar sus datos.
+
+### Cancelación
+- **PLT-17** El dueño puede cancelar la cuenta: se mantiene acceso de solo lectura 90 días y puede exportar todo (pacientes CSV, citas CSV, fichas PDF). Luego los datos se archivan cifrados según el plazo de conservación clínico y se eliminan los datos de agenda.
+
+## 5. Configuración de la organización
+
+Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada valor puede sobrescribirse por profesional o servicio cuando tenga sentido.
+
+| Grupo | Clave | Por defecto |
+|---|---|---|
+| Reservas | `reserva_online_activa` | true |
+| | `anticipacion_minima_min` (no se puede reservar con menos de X minutos) | 120 |
+| | `anticipacion_maxima_dias` (hasta cuántos días adelante) | 60 |
+| | `intervalo_slots_min` (cada cuánto se ofrecen horarios) | 15 |
+| | `requiere_aprobacion` (la cita queda PENDIENTE hasta que recepción acepte) | false |
+| | `campos_obligatorios_paciente` | nombre, apellido, teléfono |
+| | `pedir_documento` | false |
+| Cancelación | `cancelacion_minima_horas` (el paciente puede cancelar/reprogramar online hasta X horas antes) | 12 |
+| | `max_reprogramaciones` | 2 |
+| Inasistencias | `bloqueo_tras_inasistencias` (n.º de inasistencias que exigen adelanto o bloquean reserva online) | 2 |
+| | `accion_bloqueo` (EXIGIR_ADELANTO / BLOQUEAR_ONLINE) | EXIGIR_ADELANTO |
+| Recordatorios | `recordatorios` (lista de offsets) | [24 h, 2 h] |
+| | `canal_preferido` | WHATSAPP (si el plan lo permite), si no EMAIL |
+| | `pedir_confirmacion` | true |
+| Pagos | `adelanto_por_defecto` | ninguno |
+| | `expiracion_retencion_min` (tiempo para pagar el adelanto) | 15 |
+| Apariencia | `mostrar_precios` | true |
+| | `mensaje_bienvenida` | "" |
+| Privacidad | `texto_politica_privacidad` | plantilla del sistema |
+| Formato | `formato_hora` | 24H |
+
+## 6. Modalidades de venta
+
+| Modalidad | Cómo funciona | Cuándo |
+|---|---|---|
+| **SaaS mensual** (principal) | Todos los clientes en la misma instalación y base de datos, aislados por `organizacion_id` | Desde el inicio |
+| **Instancia dedicada** | Instalación completa para un solo cliente, con su propia base, administrada por nosotros | Cuando un cliente lo pida y pague la diferencia |
+| **Sistema instalado** | La misma instalación en el servidor del cliente, con licencia y contrato de soporte | M8 |
+
+- Las tres usan **el mismo código y las mismas imágenes**. Una instancia dedicada es una instalación con una sola organización.
+- Lo personalizado se resuelve con configuración, marca, plantillas y módulos. **No se crean copias del código por cliente.**
+- Un proceso no atiende a la vez la base compartida y bases dedicadas.
+- El contrato de soporte exige actualizar al menos una vez al año.
+- **PLT-19** Clave de licencia firmada (Ed25519) para el sistema instalado: cliente, módulos, número de profesionales y vencimiento. Se valida sin internet. Al vencer hay 30 días de gracia y luego el sistema queda en solo lectura; nunca se bloquea el acceso a las historias clínicas.
+
+## 7. Criterios de aceptación clave
+
+- Un médico nuevo puede registrarse y tener su página de reservas publicada en **menos de 10 minutos** usando el asistente y las plantillas.
+- Una organización suspendida no puede recibir reservas online; su página pública muestra "Este consultorio no está recibiendo reservas en línea. Contacto: {teléfono}".
+- Un pago confirmado por webhook extiende la suscripción sin intervención manual y queda en auditoría.
