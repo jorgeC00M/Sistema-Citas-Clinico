@@ -67,8 +67,8 @@ cuenta_paciente               -- opcional
 
 ### Personal de la organización
 - **USR-01** Login con email + contraseña. Respuesta: *access token* JWT (15 min, en memoria del front) + *refresh token* (30 días, cookie `HttpOnly; Secure; SameSite=Strict`).
-- **USR-02** Rotación de refresh token en cada uso. Si se reutiliza un token ya rotado, se revoca **toda la familia** de sesiones (posible robo).
-- **USR-03** El JWT contiene: `sub`, `organizacionId` activa, `roles`, `profesionalId`, `permisosVersion`. Si cambian los permisos de la membresía, se incrementa `permisosVersion` y el siguiente refresh entrega los nuevos.
+- **USR-02** Rotación de refresh token en cada uso. Si se reutiliza un token ya rotado, se revoca **toda la familia** de sesiones (posible robo). **Tolerancia de 30 s**: si el token anterior llega otra vez dentro de los 30 segundos siguientes a su rotación (dos pestañas o respuesta perdida), se acepta y no se considera robo. El frontend coordina las pestañas para que solo una renueve.
+- **USR-03** El JWT contiene: `sub`, `organizacionId` activa, `roles`, `profesionalId`, `permisosVersion`. Si cambian los permisos de la membresía, se incrementa `permisosVersion` y el siguiente refresh entrega los nuevos. Además, **cada petición** compara `permisosVersion` y el estado de la membresía con los actuales (caché en memoria que se invalida al cambiarlos): un token emitido antes del cambio se rechaza aunque no haya vencido.
 - **USR-04** Bloqueo tras 5 intentos fallidos (15 min) y aviso por email al usuario.
 - **USR-05** Recuperación de contraseña por email (enlace de 1 uso, 30 min). Al cambiarla se cierran todas las sesiones.
 - **USR-06** Segundo factor (TOTP con app autenticadora) **opcional** para todos, **recomendado** para `ADMIN`; el superadmin lo tiene obligatorio.
@@ -76,7 +76,9 @@ cuenta_paciente               -- opcional
 - Inactividad: el panel cierra la sesión tras 12 h sin uso (configurable por organización: 1 h a 24 h) para computadoras compartidas de recepción.
 
 ### Pacientes
-- **USR-08** Al reservar online, el paciente valida su teléfono con un **código OTP de 6 dígitos** por WhatsApp (o SMS/email si WhatsApp falla). Vigencia 10 min, 5 intentos. Un teléfono validado queda recordado en ese navegador 90 días (cookie firmada) para no pedir el código en cada reserva.
+- **USR-08** Al reservar online, el paciente valida su teléfono con un **código OTP de 6 dígitos** por WhatsApp (o email si WhatsApp falla; SMS desde M8). Vigencia 10 min, 5 intentos. Un teléfono validado queda recordado en ese navegador 90 días (cookie firmada) para no pedir el código en cada reserva.
+  - **Código por email**: verifica el email, no el teléfono. La reserva sigue, pero el teléfono queda sin verificar y **no se muestran los pacientes asociados a ese número** (PAC-04).
+  - **Si no se puede enviar por ningún canal** (WhatsApp falla y no hay email), la cita queda `PENDIENTE` con `VERIFICACION_TELEFONO` y recepción llama para confirmarla. Solo lo decide el sistema cuando el envío falla; el paciente no puede elegir saltarse el código.
 - **USR-09** Gestión de una cita sin cuenta mediante enlace firmado único (`/c/{token}`) enviado en la confirmación (ver `08_RESERVA_ONLINE`).
 - **USR-10** Cuenta de paciente opcional (M8): entra con teléfono + OTP; ve sus próximas citas y el historial en todas las organizaciones donde reservó con ese teléfono (solo datos de agenda, nunca notas clínicas).
 
@@ -85,7 +87,7 @@ cuenta_paciente               -- opcional
 - **USR-11** El `ADMIN` invita por email indicando roles y, si es profesional, crea o vincula el perfil profesional. La invitación vence en 7 días y se puede reenviar.
 - Si el email ya tiene usuario, la invitación crea una nueva membresía; si no, el enlace lleva a crear contraseña.
 - **USR-12** Límite de profesionales según el plan (ver `02_PLATAFORMA`). Recepcionistas ilimitados.
-- **USR-13** Suspender a un miembro revoca sus sesiones de esa organización de inmediato. No se puede suspender al último `ADMIN`.
+- **USR-13** Suspender a un miembro revoca sus sesiones de esa organización de inmediato. No se puede suspender al último `ADMIN`. También invalida su *access token* en la siguiente petición (USR-03), sin esperar los 15 min.
 
 ## 5. Matriz de permisos
 

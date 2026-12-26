@@ -1,6 +1,6 @@
 # 12 — Decisiones y pendientes
 
-> **En breve:** §1 explica por qué se eligió cada cosa, §2 lista lo que falta responder y §3 los riesgos. Las decisiones vigentes de tecnología son D-24 a D-37.
+> **En breve:** §1 explica por qué se eligió cada cosa, §2 lista lo que falta responder y §3 los riesgos. Las decisiones vigentes de tecnología son D-24 a D-37; las reglas de estados, D-38 a D-43.
 
 Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay que resolver antes del paso indicado.
 
@@ -47,6 +47,12 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | D-35 | **Dependencias entre módulos en un solo sentido**, con llamadas hacia abajo y eventos hacia arriba (21/12/2026) | Elimina los ciclos Agenda–Pacientes y Agenda–Pagos; cada módulo se prueba por separado | Módulos que se llaman entre sí |
 | D-36 | **La retención se guarda como cita `RETENIDA`**, sin paciente hasta completar los datos; un pago tardío crea una cita nueva (21/12/2026) | La misma restricción de la base protege citas y retenciones; no se reabren estados finales | Tabla aparte de retenciones; reactivar citas expiradas |
 | D-37 | **Construcción por módulos** (M0 a M8), con el piloto después de M6, en lugar de sprints (22/12/2026) | Cada módulo se termina y prueba antes de seguir; los bugs se ubican más fácil; no depende de plazos fijos | Sprints de 2 semanas; construir cada módulo completo antes del piloto |
+| D-38 | **Reglas para todo cambio de estado**: toda espera tiene plazo, todo cierre automático se puede corregir, cada dato tiene un dueño y se revisa el estado actual antes de actuar (26/12/2026) | La revisión de los 27 diagramas encontró 32 puntos de fallo, casi todos por una de estas cuatro causas | Resolver cada caso por separado |
+| D-39 | **7 días para corregir** entre `ATENDIDA` y `NO_ASISTIO`; el cierre automático nunca firma notas (26/12/2026) | Un olvido de recepción dejaba una falta o una atención falsa para siempre | Estados finales sin corrección; cierre solo manual |
+| D-40 | **Aprobar primero y cobrar después**, y plazo de 24 h para responder solicitudes (26/12/2026) | Evita devolver dinero de solicitudes rechazadas y avisar al paciente cuando ya está en la puerta | Cobrar al solicitar; esperar hasta la hora de la cita |
+| D-41 | **El pago manda**: el cobro se calcula y la cita guarda una copia; el crédito se lleva por movimientos (26/12/2026) | Tres estados independientes podían contradecirse y el sobrante de un crédito se perdía | Editar cada estado por separado |
+| D-42 | **La organización y la suscripción guardan cosas distintas**: si puede operar, y qué plan tiene (26/12/2026) | La prueba y su vencimiento estaban en dos lugares | Un solo estado que mezcle ambos |
+| D-43 | **Con el número de WhatsApp compartido, se pregunta al paciente a qué clínica escribe** cuando no se sabe (26/12/2026) | Mostrar un mensaje a la clínica equivocada podría exponer datos de salud | Enviarlo a la última clínica; mostrarlo a todas |
 
 > Para cambiar una decisión, agregar una fila nueva "D-xx reemplaza a D-yy" con fecha y motivo; no borrar la anterior.
 
@@ -76,6 +82,7 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | P-20 | **Segundo proveedor** para respaldos externos y réplica futura | Técnico | M0 | Distinto al del VPS y al de los archivos (ROB-07, ROB-12) |
 | P-21 | **Calendario con columnas por profesional** | Técnico | M4 | Esa vista de FullCalendar es de pago (*Premium*). Opciones: comprar la licencia, usar react-big-calendar (MIT) o empezar con la agenda de un profesional a la vez |
 | P-22 | **Memoria disponible en el VPS actual** con los otros proyectos funcionando | Dueño | Piloto | Ejecutar `free -h` y ver *available*: se necesitan 2 GB |
+| P-23 | ¿Son adecuados los plazos propuestos? 7 días para corregir, 24 h para responder, 3 h antes de la cita, 24 h para el comprobante | Dueño + piloto | Piloto | Son valores iniciales. Los dos de respuesta ya son configurables por clínica (`02` §5) |
 
 ## 3. Riesgos
 

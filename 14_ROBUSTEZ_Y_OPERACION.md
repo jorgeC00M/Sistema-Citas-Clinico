@@ -16,10 +16,10 @@ Problema: si la cita se guarda pero el proceso se detiene antes de atender el ev
 - **ROB-01** Todo evento de dominio usa el **registro de publicaciones de Spring Modulith**, que lo guarda en la tabla `event_publication` **dentro de la misma transacción** que el cambio.
   - Los módulos lo atienden con `@ApplicationModuleListener`: después de confirmar el cambio, en otra transacción.
   - Cada publicación se marca como completada solo cuando su consumidor termina bien.
-  - Las incompletas **no se reintentan solas**: una tarea de db-scheduler las reenvía cada minuto, y también al arrancar.
+  - Las incompletas **no se reintentan solas**: una tarea de db-scheduler las reenvía cada minuto, y también al arrancar. Tras **10 intentos** fallidos, la publicación pasa a **Fallida**: deja de reenviarse, dispara una alerta y el superadmin puede reenviarla a mano después de corregir la causa.
   - Cada evento lleva `eventoId`, `organizacionId` y los identificadores necesarios. **Nunca datos clínicos ni de contacto**, porque la tabla es global y no tiene RLS.
 
-- **ROB-02** Consumidores idempotentes: cada consumidor registra en `evento_procesado (consumidor, evento_id)` con clave única, dentro de su propia transacción. Un evento entregado dos veces no programa dos recordatorios ni cobra dos veces.
+- **ROB-02** Consumidores idempotentes: cada consumidor registra en `evento_procesado (consumidor, evento_id)` con clave única, dentro de su propia transacción. Un evento entregado dos veces no programa dos recordatorios ni cobra dos veces. Además, **vuelven a leer el estado actual** antes de actuar: un `CitaConfirmada` que se procesa después de `CitaCancelada` no programa nada.
 - Alerta si hay eventos pendientes con más de 2 minutos de antigüedad (ver ROB-16).
 - Los eventos publicados se borran a los 30 días (ROB-24).
 
@@ -83,10 +83,13 @@ Problema: todas las organizaciones comparten un número; si Meta baja su calidad
 
 | Indicador | Alerta |
 |---|---|
-| Recordatorios programados no enviados (vencidos > 10 min) | > 0 → crítica |
+| Recordatorios `PROGRAMADA` o `ENVIANDO` vencidos > 10 min | > 0 → crítica |
 | Eventos sin completar > 2 min | crítica |
+| Eventos en estado Fallida (10 intentos) | > 0 → crítica |
+| Pagos de suscripción en revisión > 24 h | aviso al superadmin |
 | Memoria disponible del VPS < 500 MB o uso continuo de swap | crítica |
-| Pagos QR "pendientes" > 1 h con QR vencido | aviso diario |
+| Pagos tardíos detectados después de vencer el QR | aviso diario |
+| Comprobantes en verificación > 4 h hábiles | aviso a la clínica |
 | Tasa de entrega de WhatsApp | < 90 % en 1 h → crítica |
 | Errores 409 de doble reserva | pico anómalo → revisar (posible bot) |
 | Reservas online por hora | 0 en horario de 08:00 a 20:00 en día hábil → aviso (¿página caída?) |

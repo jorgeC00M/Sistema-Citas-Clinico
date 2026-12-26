@@ -135,7 +135,7 @@ sistema-clinico/
 | 5 | `pagos` | `plataforma`, `pacientes`, `pasarela` |
 | 6 | `agenda` | `plataforma`, `profesionales`, `pacientes`, `pagos` |
 | 7 | `notificaciones` | `plataforma`, `identidad`, `profesionales`, `pacientes`, `pagos`, `agenda`, `mensajeria` |
-| 7 | `reservapublica` | `identidad`, `profesionales`, `pacientes`, `pagos`, `agenda` |
+| 7 | `reservapublica` | `plataforma`, `identidad`, `profesionales`, `pacientes`, `pagos`, `agenda` |
 | 8 | `reportes` | vistas SQL de solo lectura (`vw_…`) que publica cada módulo |
 
 Todos pueden usar además `compartido` y `auditoria`. Cómo se comunican (llamadas y eventos) está en `15_PRUEBAS_Y_CALIDAD` §2.

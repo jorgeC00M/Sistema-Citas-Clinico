@@ -41,11 +41,12 @@ organizacion
   perfil (MEDICO|ODONTOLOGICO|MIXTO|OTRO), modulos (enum[]),
   nit (opcional), razon_social, telefono, email, logo_url, color_primario,
   zona_horaria (default America/La_Paz), moneda (default BOB), pais (default BO),
-  estado (PRUEBA|ACTIVA|SUSPENDIDA|CANCELADA), prueba_hasta, creado_en
+  estado (ACTIVA|SUSPENDIDA|CANCELADA), motivo_suspension, cancelada_en, creado_en
 
 suscripcion
-  id, organizacion_id, plan_id, periodo (MENSUAL|ANUAL), inicio, fin,
-  estado (VIGENTE|VENCIDA|CANCELADA), renovacion_automatica
+  id, organizacion_id, plan_id, periodo (MENSUAL|ANUAL), inicio, fin (null en GRATIS),
+  estado (EN_PRUEBA|VIGENTE|EN_GRACIA|GRATIS|CANCELADA), gracia_hasta, renovacion_automatica
+  una sola suscripción por organización; los cambios quedan en auditoría
 
 pago_suscripcion
   id, organizacion_id, suscripcion_id, monto_centavos, metodo (QR|TRANSFERENCIA|EFECTIVO),
@@ -56,6 +57,28 @@ configuracion_organizacion   (1 a 1 con organizacion; ver sección 5)
 uso_mensual
   organizacion_id, mes (aaaa-mm), citas_creadas, whatsapp_enviados, sms_enviados
 ```
+
+### Estados
+
+La **organización** solo dice si puede operar. Todo lo relativo al plan, la prueba y las fechas está en la **suscripción** (D-42).
+
+| Organización: desde | Hacia | Cuándo |
+|---|---|---|
+| *(nueva)* | `ACTIVA` | Se registra |
+| `ACTIVA` | `SUSPENDIDA` | La suspende el superadmin, con motivo |
+| `SUSPENDIDA` | `ACTIVA` | La reactiva el superadmin; la suscripción sigue como estaba |
+| `ACTIVA` · `SUSPENDIDA` | `CANCELADA` | El dueño cancela la cuenta (PLT-17) |
+| `CANCELADA` | `ACTIVA` | El dueño vuelve dentro de los 90 días de solo lectura; entra en `GRATIS` |
+
+| Suscripción: desde | Hacia | Cuándo |
+|---|---|---|
+| *(nueva)* | `EN_PRUEBA` | Se registra |
+| `EN_PRUEBA` | `VIGENTE` · `GRATIS` | Paga · pasan 30 días sin pagar |
+| `VIGENTE` | `EN_GRACIA` | Llega la fecha de fin sin renovar |
+| `EN_GRACIA` | `VIGENTE` · `GRATIS` | Paga · pasan 7 días sin pago en revisión (PLT-08) |
+| `GRATIS` | `VIGENTE` | Contrata un plan |
+| cualquiera | `CANCELADA` | Se cancela la organización |
+| `CANCELADA` | `GRATIS` | La organización vuelve dentro de los 90 días |
 
 ## 3. Planes propuestos (precios a validar)
 
@@ -83,7 +106,7 @@ Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, L
 ## 4. Requisitos
 
 ### Registro y alta
-- **PLT-01** Registro público en `/registro`: nombre, email, teléfono, contraseña, tipo (consultorio o clínica), especialidad principal, ciudad. Crea organización en estado `PRUEBA`, usuario dueño y suscripción de prueba.
+- **PLT-01** Registro público en `/registro`: nombre, email, teléfono, contraseña, tipo (consultorio o clínica), especialidad principal, ciudad. Crea la organización `ACTIVA`, el usuario dueño y la suscripción `EN_PRUEBA`.
 - **PLT-02** Verificación del email (enlace válido 24 h). Sin verificar puede configurar pero **no publicar** su página de reservas.
 - **PLT-03** Asistente de configuración inicial (5 pasos, se puede saltar y retomar):
   1. Datos del consultorio (nombre, dirección, mapa, logo).
@@ -97,9 +120,9 @@ Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, L
 - **PLT-05** La organización ve su plan, uso del mes (citas, WhatsApp) y fecha de vencimiento en `Configuración → Plan`.
 - **PLT-06** Pago de suscripción: QR (vía pasarela, confirmación automática por webhook) o transferencia/QR manual con subida de comprobante (confirmación manual del superadmin).
 - **PLT-07** Avisos de vencimiento a los 7, 3 y 1 días, y el día del vencimiento (email + aviso en el panel).
-- **PLT-08** Tras el vencimiento: 7 días de gracia con aviso permanente; luego baja automática a plan Gratis. Las funciones que excedan el plan se desactivan, **nunca se borran datos**. Las citas ya reservadas se mantienen.
+- **PLT-08** Tras el vencimiento: 7 días de gracia con aviso permanente; luego baja automática a plan Gratis. Las funciones que excedan el plan se desactivan, **nunca se borran datos**. Las citas ya reservadas se mantienen. Si hay un pago con comprobante **en revisión**, la baja se pausa hasta que el superadmin lo resuelva, con un máximo de 72 h; a las 24 h se le envía una alerta. Si la clínica tiene más profesionales que los permitidos, el ADMIN elige durante la gracia cuáles siguen activos para reservas; si no elige, sigue el que tenga más citas futuras. Los demás conservan su agenda y atienden sus citas ya dadas, pero no reciben nuevas.
 - **PLT-09** Límites: al llegar al 80 % del cupo (citas o WhatsApp) se avisa; al 100 %, en Gratis se cierran nuevas reservas online (el panel sigue funcionando); en WhatsApp se pasa a email automáticamente.
-- **PLT-10** Cambio de plan inmediato al subir (cobro prorrateado); al bajar, aplica en la siguiente renovación.
+- **PLT-10** Cambio de plan inmediato al subir (cobro prorrateado); al bajar, aplica en la siguiente renovación. Al bajar se aplica la misma elección de profesionales de PLT-08.
 
 ### Administración de la plataforma
 - **PLT-11** Panel de superadmin: lista de organizaciones con filtros (estado, plan, ciudad, especialidad), detalle, uso, pagos.
@@ -113,7 +136,7 @@ Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, L
 - **PLT-18** El mismo sistema sirve a clínicas médicas y odontológicas. Al registrarse se elige el `perfil` y se activan sus módulos (por ejemplo, odontograma en las odontológicas). Un módulo solo es visible si está activo en la organización **y** lo permite su plan. Desactivarlo lo oculta sin borrar sus datos.
 
 ### Cancelación
-- **PLT-17** El dueño puede cancelar la cuenta: se mantiene acceso de solo lectura 90 días y puede exportar todo (pacientes CSV, citas CSV, fichas PDF). Luego los datos se archivan cifrados según el plazo de conservación clínico y se eliminan los datos de agenda.
+- **PLT-17** El dueño puede cancelar la cuenta: se mantiene acceso de solo lectura 90 días y puede exportar todo (pacientes CSV, citas CSV, fichas PDF). Luego los datos se archivan cifrados según el plazo de conservación clínico y se eliminan los datos de agenda. Durante esos 90 días el dueño puede reactivarla.
 
 ## 5. Configuración de la organización
 
@@ -128,6 +151,8 @@ Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada
 | | `requiere_aprobacion` (la cita queda PENDIENTE hasta que recepción acepte) | false |
 | | `campos_obligatorios_paciente` | nombre, apellido, teléfono |
 | | `pedir_documento` | false |
+| | `respuesta_solicitud_horas` (plazo para aprobar una solicitud o verificar un pago; ver `06_AGENDA_CITAS` §3) | 24 |
+| | `respuesta_minima_antes_horas` (la solicitud se resuelve como mínimo X horas antes de la cita) | 3 |
 | Cancelación | `cancelacion_minima_horas` (el paciente puede cancelar/reprogramar online hasta X horas antes) | 12 |
 | | `max_reprogramaciones` | 2 |
 | Inasistencias | `bloqueo_tras_inasistencias` (n.º de inasistencias que exigen adelanto o bloquean reserva online) | 2 |
@@ -136,7 +161,7 @@ Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada
 | | `canal_preferido` | WHATSAPP (si el plan lo permite), si no EMAIL |
 | | `pedir_confirmacion` | true |
 | Pagos | `adelanto_por_defecto` | ninguno |
-| | `expiracion_retencion_min` (tiempo para pagar el adelanto) | 15 |
+| | `expiracion_retencion_min` (tiempo para pagar el adelanto; el horario se guarda 2 min más) | 15 |
 | Apariencia | `mostrar_precios` | true |
 | | `mensaje_bienvenida` | "" |
 | Privacidad | `texto_politica_privacidad` | plantilla del sistema |
@@ -160,4 +185,5 @@ Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada
 
 - Un médico nuevo puede registrarse y tener su página de reservas publicada en **menos de 10 minutos** usando el asistente y las plantillas.
 - Una organización suspendida no puede recibir reservas online; su página pública muestra "Este consultorio no está recibiendo reservas en línea. Contacto: {teléfono}".
+- **La suspensión no perjudica a los pacientes**: las citas ya dadas se mantienen, sus recordatorios salen, el paciente puede cancelar desde su enlace y el personal puede ver la agenda, atender y leer las fichas. Se bloquean las reservas online, las citas nuevas y las altas de pacientes y de personal.
 - Un pago confirmado por webhook extiende la suscripción sin intervención manual y queda en auditoría.

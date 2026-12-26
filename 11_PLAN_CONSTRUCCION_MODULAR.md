@@ -57,7 +57,7 @@ Siempre los mismos seis pasos:
   - Primera migración con RLS, contexto de organización, llavero de cifrado, auditoría y respaldos con WAL-G.
   - Login, recuperación de contraseña y cambio de clínica.
 - **En paralelo:** iniciar la verificación de empresa en Meta, porque puede tardar.
-- **Casos:** CP-AIS-02, 03, 04 y 06.
+- **Casos:** CP-AIS-02, 03, 04 y 06, CP-PER-05.
 - **Requisitos:** TRV-01..08, TRV-15, USR-01..05, ROB-03, ROB-04, ROB-06, ROB-07, ROB-10, ROB-31, ROB-35, ROB-36, ROB-38.
 
 ### M1 — Plataforma y usuarios
@@ -65,7 +65,7 @@ Siempre los mismos seis pasos:
 - **Módulos de código:** `plataforma`, `identidad`.
 - **Se construye:** registro de la clínica, primer paso del asistente inicial, perfil médico u odontológico, planes con pago manual, invitaciones, roles y permisos, administración básica de clínicas.
 - **Simulado:** la pasarela de pago.
-- **Casos:** CP-PER-03 y 04. CP-PER-03 se amplía con cada módulo.
+- **Casos:** CP-PLA-01 a 03, CP-PER-03 y 04. CP-PER-03 se amplía con cada módulo.
 - **Requisitos:** PLT-01..08, PLT-11, PLT-12, PLT-18, USR-11..13, OPE-09, TRV-16.
 
 ### M2 — Profesionales, servicios y horarios
@@ -81,7 +81,7 @@ Siempre los mismos seis pasos:
 - **Módulo de código:** `pacientes`.
 - **Se construye:** registro, búsqueda, duplicados, menores con tutor, importación, antecedentes, alergias, notas firmadas con adendas, archivos cifrados, consentimientos y contador de inasistencias.
 - **Simulado:** los avisos de Agenda (atendió o faltó), con llamadas de prueba.
-- **Casos:** CP-AIS-01 y 07, CP-PER-02, CP-FIC-02 a 05.
+- **Casos:** CP-AIS-01 y 07, CP-PER-02, CP-FIC-02 a 05 y 07.
 - **Requisitos:** PAC-01..13, PAC-15, OPE-04, USR-14, USR-15, TRV-09, TRV-10, TRV-12..14, ROB-22, ROB-32 (PAC-09: el bloqueo; el adelanto llega en M7).
 
 ### M4 — Agenda y panel
@@ -92,8 +92,8 @@ Siempre los mismos seis pasos:
   2. Citas, estados y restricción contra la doble reserva.
   3. Registro de eventos entre módulos.
   4. Calendario, pantalla "Hoy", panel de la cita y atención del profesional.
-- **Simulado:** Pagos, que responde siempre "sin adelanto".
-- **Casos:** CP-DIS-01 a 06, CP-CIT-01 a 07, CP-PER-01, CP-FIC-01.
+- **Simulado:** Pagos, que responde siempre "sin adelanto" y "no puede cobrar online".
+- **Casos:** CP-DIS-01 a 06, CP-CIT-01 a 13, CP-PER-01, CP-FIC-01 y 06, CP-NOT-13.
 - **Requisitos:** AGE-01..09, AGE-12..14, AGE-16, AGE-18..21, OPE-01..03, OPE-05, OPE-10, OPE-11, USR-16, ROB-01, ROB-02, ROB-18, ROB-25.
 
 ### M5 — Reserva online
@@ -101,14 +101,14 @@ Siempre los mismos seis pasos:
 - **Módulo de código:** `reservapublica`.
 - **Se construye:** página pública de la clínica y del profesional, flujo de reserva, verificación del teléfono, enlace para gestionar la cita, QR imprimible, widget y publicación (último paso del asistente).
 - **Simulado:** WhatsApp; el código de verificación se ve en la bandeja de pruebas.
-- **Casos:** CP-RES-01 a 09.
+- **Casos:** CP-RES-01 a 13.
 - **Requisitos:** RES-01..06, RES-08..18, AGE-11, AGE-15, USR-08, USR-09, PLT-03, TRV-11, TRV-17, ROB-23, ROB-34.
 
 ### M6 — Notificaciones
 - **Documentos:** 09 y 14 (§4). **Necesita:** M4 y M5, y las plantillas aprobadas por Meta.
 - **Módulos de código:** `notificaciones` y conexión real de `mensajeria` con WhatsApp.
 - **Se construye:** confirmaciones, recordatorios con botones, respuestas, horario silencioso, reintentos, cambio a email y avisos internos.
-- **Casos:** CP-NOT-01 a 07, CP-AIS-05.
+- **Casos:** CP-NOT-01 a 12, CP-AIS-05.
 - **Requisitos:** NOT-01..15, OPE-12, PLT-09, ROB-13..15, ROB-20, ROB-21, ROB-37 (NOT-15: el número compartido).
 
 ### Piloto
@@ -124,7 +124,7 @@ Siempre los mismos seis pasos:
   1. QR estático con comprobante.
   2. Cobros, recibos y caja.
   3. Pasarela automática, adelantos, créditos y política de cancelación.
-- **Casos:** CP-PAG-01 a 06.
+- **Casos:** CP-PAG-01 a 11, y CP-CIT-11 con la pasarela simulada.
 - **Requisitos:** PAG-01..10, PAG-12..18, PAG-20, PRO-10, RES-07, PAC-09, OPE-07 (PAC-09: el adelanto por inasistencias).
 
 ### Lanzamiento

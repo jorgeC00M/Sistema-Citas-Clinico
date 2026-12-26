@@ -80,6 +80,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-51 | Respaldo legal frente a clínicas y pacientes | ROB-30..32 | M0, M3, Piloto | ⬜ |
 | N-52 | Diseñar con usuarios reales y medir el uso | ROB-33, ROB-34 | M2, M5 | ⬜ |
 | N-53 | Que el proyecto no dependa de una sola persona | ROB-35 | M0 | ⬜ |
+| N-54 | Que ningún proceso quede atascado y que todo cierre automático se pueda corregir | `01` §6 ter, AGE-06, AGE-14, AGE-20, NOT-06, NOT-08, PAG-02, PLT-08, ROB-01, D-38 a D-43 | M1, M3 a M7 | ⬜ |
 
 ### Modelo de negocio
 
@@ -136,13 +137,14 @@ Totales: TRV 17 · PLT 19 · USR 16 · PRO 19 · PAC 23 · AGE 27 · OPE 16 · R
 
 | Tema | Necesidades | Casos (`15_PRUEBAS_Y_CALIDAD` §4) |
 |---|---|---|
-| Aislamiento y permisos | N-09, N-41, N-60 | CP-AIS-01 a 07, CP-PER-01 a 04 |
+| Aislamiento y permisos | N-09, N-41, N-60 | CP-AIS-01 a 07, CP-PER-01 a 05 |
+| Clínica y suscripción | N-54, N-60 | CP-PLA-01 a 03 |
 | Disponibilidad y feriados | N-15, N-31 | CP-DIS-01 a 06 |
-| Citas | N-01, N-03, N-14 | CP-CIT-01 a 07 |
-| Reserva online | N-02, N-20, N-22, N-24 a N-26 | CP-RES-01 a 09 |
-| Recordatorios | N-01, N-23, N-40, N-45 | CP-NOT-01 a 07 |
-| Ficha clínica | N-04, N-34 | CP-FIC-01 a 05 |
-| Pagos y caja | N-10, N-11, N-29, N-33 | CP-PAG-01 a 06 |
+| Citas | N-01, N-03, N-14, N-54 | CP-CIT-01 a 13 |
+| Reserva online | N-02, N-20, N-22, N-24 a N-26 | CP-RES-01 a 13 |
+| Recordatorios | N-01, N-23, N-40, N-45, N-54 | CP-NOT-01 a 13 |
+| Ficha clínica | N-04, N-34 | CP-FIC-01 a 07 |
+| Pagos y caja | N-10, N-11, N-29, N-33, N-54 | CP-PAG-01 a 11 |
 
 ## 4. Roles × módulos
 

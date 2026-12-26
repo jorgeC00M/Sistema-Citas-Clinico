@@ -46,8 +46,8 @@ Cabecera: selector de organización (si tiene varias) y sede, buscador global (`
 ## 3. Pantallas
 
 ### 3.1 Hoy (OPE-01)
-- **Recepción**: línea de tiempo del día por profesional; tarjetas: "Por confirmar (5)", "En sala (2)", "Por marcar (1)", "Pagos pendientes (3)", "Reservas online nuevas desde ayer (4)".
-- **Profesional**: lista de sus pacientes del día en orden (hora, nombre, servicio, primera vez, alergias, confirmó). Botón grande "Atender" en el siguiente paciente en sala. Resumen: "9 citas · 6 confirmadas · 1 en sala".
+- **Recepción**: línea de tiempo del día por profesional; tarjetas: "Por confirmar (5)", "En sala (2)", "Por marcar (1)", "Sin cerrar de ayer (1)", "Pagos pendientes (3)", "Reservas online nuevas desde ayer (4)".
+- **Profesional**: lista de sus pacientes del día en orden (hora, nombre, servicio, primera vez, alergias, confirmó). Botón grande "Atender" en el siguiente paciente en sala. Resumen: "9 citas · 6 confirmadas · 1 en sala". Aviso "Notas sin firmar (2)" si quedaron borradores.
 - Acción rápida para el profesional desde el celular: "Llego tarde 20 min" → avisa a los pacientes de las próximas citas por WhatsApp (M8).
 
 ### 3.2 Agenda (OPE-02)
@@ -102,7 +102,7 @@ Secciones: Organización (datos, logo, colores), Sedes, Recursos, Equipo e invit
 ## 4. Requisitos de usabilidad
 
 - **OPE-10** Atajos de teclado (escritorio): `N` nueva cita, `/` o `Ctrl+K` buscar, `T` ir a hoy, `←/→` día anterior/siguiente, `D/S/M` vista día/semana/mes, `Esc` cerrar panel.
-- **OPE-11** Deshacer: tras mover o cancelar una cita, aviso "Cita movida · Deshacer" durante 8 s. El mensaje al paciente se envía recién 15 s después del cambio, así que al deshacer no le llega nada.
+- **OPE-11** Deshacer: tras mover o cancelar una cita, aviso "Cita movida · Deshacer" durante **8 s**; el servidor lo acepta hasta los 15 s, por si la conexión es lenta. Todo lo que no se puede revertir **espera 15 s**: el mensaje al paciente, convertir el adelanto en crédito y ofrecer el hueco a la lista de espera. Mientras tanto, la reserva online tampoco ofrece ese horario. Si otra persona del personal lo ocupó, se avisa que ya no se puede deshacer.
 - **OPE-12** Notificaciones internas en el panel (y push del navegador opcional): nueva reserva online, cancelación del paciente, paciente pidió reprogramar, pago QR recibido, respuesta de WhatsApp que el bot no entendió.
 - **OPE-13** Modo oscuro opcional y tamaño de letra ajustable.
 - **OPE-14** Instalable como **PWA** (ícono en el celular, abre a pantalla completa). Sin modo sin conexión completo en el MVP; si se pierde la conexión, se muestra aviso y se bloquean las acciones de escritura para evitar inconsistencias.

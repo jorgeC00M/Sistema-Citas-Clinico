@@ -74,7 +74,7 @@ Cada requisito tiene un identificador con el prefijo de su módulo (`TRV`, `PLT`
 | Slot / horario | Hora de inicio que se ofrece al paciente |
 | Buffer | Minutos de preparación o limpieza antes o después de un servicio |
 | Retención | Bloqueo temporal de un horario mientras el paciente termina de reservar o pagar |
-| Sobreturno | Cita agendada a propósito encima de otra o fuera del horario |
+| Sobreturno | Cita agendada a propósito encima de otra |
 | Recall | Aviso al paciente para su control periódico (ej. limpieza cada 6 meses) |
 | OTP | Código de un solo uso enviado al teléfono para verificarlo |
 | RLS | Row Level Security: filtro por organización aplicado por la propia base de datos |

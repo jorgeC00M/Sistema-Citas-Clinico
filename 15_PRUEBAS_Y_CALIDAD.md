@@ -35,8 +35,9 @@ Las dependencias permitidas están en `00_ARQUITECTURA_DOCKER` §3. Hay dos form
 |---|---|---|
 | `agenda` | `profesionales` | Horarios, excepciones, servicios y duración |
 | `agenda` | `pacientes` | `consultarRestriccion` (¿bloqueado?, ¿exige adelanto?), `registrarAsistencia` (atendida o faltó) |
-| `agenda` | `pagos` | `crearCobro`, `resolverAdelanto` al cancelar, `transferirAdelanto` al reprogramar |
+| `agenda` | `pagos` | `crearCobro`, `resolverAdelanto` al cancelar o corregir una inasistencia, `transferirAdelanto` al reprogramar, `puedeCobrarOnline` |
 | `reservapublica` | `agenda` | Retener, confirmar, reprogramar y cancelar |
+| `reservapublica` | `plataforma` | Datos públicos de la clínica y si está suspendida |
 | `notificaciones` | `agenda` | Aplicar la respuesta del paciente (confirmo, cancelar) |
 | `identidad`, `notificaciones` | `mensajeria` | Enviar WhatsApp o email |
 | `pagos`, `plataforma` | `pasarela` | Crear y consultar un QR |
@@ -50,7 +51,7 @@ Las dependencias permitidas están en `00_ARQUITECTURA_DOCKER` §3. Hay dos form
 | `PacientesFusionados` | `pacientes` | `agenda`, `pagos`, `notificaciones` |
 | `ControlSugerido` | `pacientes` | `notificaciones` |
 | `PagoPasarelaConfirmado` | `pasarela` | `pagos`, `plataforma` |
-| `PagoConfirmado`, `CobroVencido` | `pagos` | `agenda`, `notificaciones` |
+| `PagoConfirmado`, `PagoAnulado`, `CobroVencido` | `pagos` | `agenda`, `notificaciones` |
 | `CitaConfirmada`, `CitaPendiente`, `CitaReprogramada`, `CitaCancelada`, `CitaAtendida`, `CitaNoAsistida` | `agenda` | `notificaciones` |
 | `HorarioLiberado` | `agenda` | `agenda` (lista de espera) |
 | `OfertaListaEspera` | `agenda` | `notificaciones` |
@@ -123,6 +124,15 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-PER-02 (M) | Pedro abre la pestaña Clínica de un paciente | "Solo visible para el profesional tratante" | TRV-13 | 1 |
 | CP-PER-03 | Rol × endpoint, según la matriz de permisos | Coincide con `03_USUARIOS_PERMISOS` §5 | USR-14 | 1 |
 | CP-PER-04 | Suspender a Carla con la sesión abierta | Su siguiente acción es rechazada | USR-13 | 1 |
+| CP-PER-05 | Renovar la sesión desde dos pestañas a la vez | Ambas siguen abiertas; el mismo token reutilizado 1 min después cierra todo | USR-02 | 1 |
+
+### 4.2 bis Plataforma
+
+| ID | Pasos | Resultado esperado | Requisito | Prior. |
+|---|---|---|---|:-:|
+| CP-PLA-01 | Terminan los 7 días de gracia con un comprobante en revisión | No baja a Gratis; hay alerta al superadmin | PLT-08 | 1 |
+| CP-PLA-02 (M) | Suspender la clínica A con citas ya dadas | No acepta reservas nuevas; las citas y la lectura de fichas siguen | `02` §7 | 1 |
+| CP-PLA-03 | Suspender y reactivar durante la prueba | La suscripción sigue `EN_PRUEBA` con la misma fecha | `02` §2 | 2 |
 
 ### 4.3 Disponibilidad
 
@@ -144,8 +154,14 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-CIT-03 (M) | Rechazar una solicitud pendiente | `CANCELADA`, horario libre y aviso al paciente | RES-10 | 1 |
 | CP-CIT-04 (M) | Mover una cita solo 15 min | Se mueve sin chocar consigo misma | AGE-14 | 1 |
 | CP-CIT-05 (M) | Mover una cita y pulsar Deshacer | Todo queda como antes y el paciente no recibe nada | OPE-11 | 2 |
-| CP-CIT-06 | Dejar vencer una solicitud pendiente hasta su hora | `CANCELADA` por el sistema, con aviso | AGE-06 | 2 |
+| CP-CIT-06 | Dejar una solicitud pendiente sin respuesta | `CANCELADA` por el sistema al vencer `responder_hasta`, con aviso | AGE-06 | 1 |
 | CP-CIT-07 (M) | Marcar No asistió y luego corregirlo | Se descuenta la inasistencia del paciente | PAC-08 | 2 |
+| CP-CIT-08 (M) | Corregir a "sí vino" una cita que el cierre automático marcó como inasistencia ayer | `ATENDIDA`, falta descontada y motivo en auditoría; a los 8 días ya no se puede | AGE-20 | 1 |
+| CP-CIT-09 | Corregir a "no vino" una cita cerrada automáticamente | `NO_ASISTIO`; rechazado si hay nota firmada | AGE-20 | 1 |
+| CP-CIT-10 | Mover una cita pendiente de aprobación | La nueva queda `PENDIENTE` | AGE-14 | 1 |
+| CP-CIT-11 | Pago y vencimiento de la retención a la vez, en ambos órdenes | Una sola cita o un crédito; ningún pago perdido | AGE-06 | 1 |
+| CP-CIT-12 | Crear una cita a las 19:30, fuera de horario, y otra normal encima | La segunda es rechazada | AGE-09 | 1 |
+| CP-CIT-13 (M) | Dejar una cita `EN_SALA` al terminar el día | Al día siguiente aparece en "Sin cerrar" | AGE-20 | 2 |
 
 ### 4.5 Reserva online
 
@@ -160,6 +176,10 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-RES-07 (M) | Cancelar fuera del plazo permitido | No puede; ve el contacto del consultorio | RES-13 | 2 |
 | CP-RES-08 (M) | Compartir el enlace por WhatsApp | Vista previa con foto, nombre y especialidad | RES-15 | 2 |
 | CP-RES-09 | Fallar el código OTP 5 veces | Código anulado; debe pedir otro | USR-08 | 1 |
+| CP-RES-10 | WhatsApp caído y paciente sin email | Cita `PENDIENTE` de verificar el teléfono; no ve pacientes asociados | USR-08 | 1 |
+| CP-RES-11 | Escribir el código correcto 9 min después de elegir la hora | La reserva se completa | RES-04 | 2 |
+| CP-RES-12 (M) | Abrir el enlace de una cita ya reprogramada | Muestra la cita vigente | RES-11 | 2 |
+| CP-RES-13 | Paciente con 2 inasistencias reserva en una clínica que no cobra online | `PENDIENTE` de aprobación | PAC-09 | 1 |
 
 ### 4.6 Recordatorios
 
@@ -172,6 +192,12 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-NOT-05 | WhatsApp caído al confirmar una reserva | La reserva se completa y el aviso llega por email | ROB-37 | 1 |
 | CP-NOT-06 (M) | Pulsar "Confirmo" en el mensaje simulado | Check verde en la agenda en menos de 5 s | NOT-06 | 1 |
 | CP-NOT-07 | Revisar los textos de todas las plantillas | Ningún dato clínico | TRV-14 | 1 |
+| CP-NOT-08 | Procesar `CitaConfirmada` después de `CitaCancelada` | Ningún recordatorio sale | ROB-02 | 1 |
+| CP-NOT-09 | Detener el sistema justo durante un envío, sin webhook posterior | A los 10 min pasa a `FALLIDA` y sale por email | NOT-08 | 1 |
+| CP-NOT-10 (M) | Pulsar "Cancelar" en el recordatorio de una cita ya movida | Muestra la fecha nueva y pide confirmar | NOT-06 | 1 |
+| CP-NOT-11 | María Pérez, paciente de A y B, escribe texto libre | Se le pregunta a cuál; ninguna lo ve antes | NOT-06 | 1 |
+| CP-NOT-12 | Recordatorio de 24 h enviado y no entregado en 3 h | Sale por email o aparece en la lista para llamar | NOT-08 | 2 |
+| CP-NOT-13 | Un consumidor que siempre falla | Tras 10 intentos queda Fallida, con alerta y reenvío manual | ROB-01 | 2 |
 
 ### 4.7 Ficha clínica
 
@@ -182,6 +208,8 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-FIC-03 | Leer la nota directamente en la base de datos | Texto cifrado | TRV-09 | 1 |
 | CP-FIC-04 | Abrir una ficha clínica | Queda registrado quién y cuándo | TRV-15 | 1 |
 | CP-FIC-05 (M) | Crear a "Jose Perez" con un teléfono ya registrado | Pregunta "¿Es este paciente?" | PAC-03 | 2 |
+| CP-FIC-06 | Cierre automático de una cita con la nota en borrador | La nota sigue sin firmar y aparece en "Notas sin firmar" | PAC-13 | 1 |
+| CP-FIC-07 | Quitar el bloqueo por inasistencias y ejecutar el recálculo nocturno | El paciente sigue sin bloqueo | PAC-10 | 1 |
 
 ### 4.8 Pagos y caja (desde M7)
 
@@ -193,6 +221,11 @@ Prioridad **1**: si falla, no se publica la versión. Prioridad **2**: se puede 
 | CP-PAG-04 | La pasarela avisa dos veces el mismo pago | Un solo pago registrado | PAG-03 | 1 |
 | CP-PAG-05 (M) | Subir un comprobante de QR estático | `PENDIENTE` hasta que recepción lo verifica | PAG-01 | 1 |
 | CP-PAG-06 (M) | Cerrar la caja con Bs 10 de diferencia | Exige una observación | PAG-14 | 2 |
+| CP-PAG-07 | Pagar en el último minuto del QR y perder el webhook | La conciliación lo encuentra y aplica el pago | PAG-02 | 1 |
+| CP-PAG-08 (M) | Subir el comprobante 1 h después de vencer | `EN_VERIFICACION`; recepción elige cita, crédito o devolución | PAG-01 | 1 |
+| CP-PAG-09 | Usar Bs 60 de un crédito de Bs 100 | Quedan Bs 40 con el mismo vencimiento | PAG-06 | 1 |
+| CP-PAG-10 (M) | Reservar un servicio con adelanto y aprobación | Primero se aprueba, luego se paga; nunca `CONFIRMADA` sin ambos | `06` §3 | 1 |
+| CP-PAG-11 | Anular el único pago de un cobro | Pago `ANULADO`, cobro `PENDIENTE` y agenda sin pagar | PAG-15 | 1 |
 
 ---
 
@@ -303,14 +336,14 @@ Reportado ──► Confirmado ──► En arreglo ──► En staging ──�
 
 | Paso | Casos |
 |---|---|
-| M0 | CP-AIS-02, 03, 04 y 06, sobre lo ya construido; prueba de límites entre módulos |
-| M1 | CP-PER-03 y 04; CP-PER-03 se amplía en cada módulo |
+| M0 | CP-AIS-02, 03, 04 y 06, CP-PER-05, sobre lo ya construido; prueba de límites entre módulos |
+| M1 | CP-PLA-01 a 03, CP-PER-03 y 04; CP-PER-03 se amplía en cada módulo |
 | M2 | Criterios de aceptación de `04_PROFESIONALES_SERVICIOS` §8 |
-| M3 | CP-AIS-01 y 07, CP-PER-02, CP-FIC-02 a 05 |
-| M4 | CP-DIS-01 a 06, CP-CIT-01 a 07, CP-PER-01, CP-FIC-01 |
-| M5 | CP-RES-01 a 09 |
-| M6 | CP-NOT-01 a 07, CP-AIS-05 |
-| M7 | CP-PAG-01 a 06 |
+| M3 | CP-AIS-01 y 07, CP-PER-02, CP-FIC-02 a 05 y 07 |
+| M4 | CP-DIS-01 a 06, CP-CIT-01 a 10, 12 y 13, CP-PER-01, CP-FIC-01 y 06, CP-NOT-13. CP-CIT-11 con un pago simulado, y se repite en M7 |
+| M5 | CP-RES-01 a 13 |
+| M6 | CP-NOT-01 a 12, CP-AIS-05 |
+| M7 | CP-PAG-01 a 11, CP-CIT-11 |
 | M8 | Se agregan con cada ampliación |
 
 Estos casos cubren lo más riesgoso, no los 234 requisitos. Los demás se prueban con los criterios de aceptación de cada documento, y se convierten en casos al empezar su módulo.

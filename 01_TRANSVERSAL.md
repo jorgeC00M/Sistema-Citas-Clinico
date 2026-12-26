@@ -23,6 +23,7 @@ Prefijo de requisitos: **TRV**.
 - `organizacion` y `usuario` no llevan la política por organización: hacen falta para resolver el slug público y para iniciar sesión. El backend solo expone de ellas los campos necesarios.
 - `membresia` permite además leer las filas del propio usuario (`app.usuario_id`), para elegir la organización al entrar.
 - Los enlaces de cita (`/c/{token}`) y los webhooks llegan sin organización: una función de base de datos con permisos mínimos devuelve solo el `organizacion_id`, y el resto se consulta ya con el contexto fijado.
+- `mensaje_sin_asignar` guarda, cifrados y por 24 h como máximo, los mensajes de WhatsApp cuya clínica todavía no se conoce (NOT-06). No tiene `organizacion_id`, ninguna organización puede leerla y solo la usa el proceso que recibe los mensajes.
 
 ### Contexto fuera de una petición
 El contexto **no** se hereda en tareas programadas, eventos ni otros hilos. Los eventos y las tareas llevan el `organizacionId` en sus datos y lo fijan antes de abrir la transacción. Toda clave de caché incluye el `organizacionId`.
@@ -102,6 +103,16 @@ Bolivia no tiene aún una ley general de protección de datos (hay anteproyecto 
 
 - Todo cambio que otros módulos deben conocer (cita creada, cancelada, pago confirmado, etc.) genera un evento en el registro de Spring Modulith (tabla `event_publication`) **en la misma transacción** que el cambio (ROB-01). Está prohibido llamar a WhatsApp, email o la pasarela directamente dentro de la transacción.
 - Todo consumidor de eventos es idempotente (ROB-02): procesar dos veces el mismo evento no tiene efecto adicional.
+- Los eventos pueden llegar tarde o en otro orden. Por eso todo consumidor **vuelve a leer el estado actual** antes de actuar y no confía en lo que decía el evento (ROB-02).
+
+## 6 ter. Reglas para todo lo que cambia de estado
+
+Se aplican a citas, pagos, mensajes, suscripciones y cualquier estado nuevo (D-38):
+
+1. **Toda espera tiene plazo y salida.** Ningún estado intermedio puede durar para siempre.
+2. **Lo que el sistema cierra solo, una persona puede corregirlo**, con motivo y auditoría, durante un plazo definido.
+3. **Cada dato tiene un solo dueño.** Los demás módulos guardan, como mucho, una copia que se actualiza por eventos.
+4. **Antes de actuar se comprueba el estado actual.** Todo cambio de estado bloquea la fila (`SELECT … FOR UPDATE`) y vuelve a validar el estado de origen.
 
 ## 7. Borrado
 

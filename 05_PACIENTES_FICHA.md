@@ -44,7 +44,8 @@ paciente
   tutor_id (paciente o contacto responsable si es menor), parentesco_tutor,
   canal_preferido (WHATSAPP|EMAIL|SMS), acepta_recordatorios, acepta_promociones,
   origen (ONLINE|RECEPCION|IMPORTACION), como_nos_conocio,
-  inasistencias_total, inasistencias_12m, bloqueado_online (bool), motivo_bloqueo,
+  inasistencias_total, inasistencias_12m, inasistencias_perdonadas_hasta (timestamptz),
+  bloqueado_online (bool), motivo_bloqueo,
   notas_administrativas (no clínicas), etiquetas (text[]),
   version, creado_en, eliminado_en
   índices: (organizacion_id, telefono), (organizacion_id, numero_documento), trigram sobre nombre completo
@@ -109,17 +110,17 @@ plan_tratamiento_item
 
 ## 4. Requisitos — Inasistencias
 
-- **PAC-08** Agenda informa a Pacientes el resultado de cada cita (`registrarAsistencia`) y Pacientes actualiza `inasistencias_total` e `inasistencias_12m` (recalculado cada noche). Si una inasistencia se corrige, también se descuenta. Pacientes no consulta la agenda.
+- **PAC-08** Agenda informa a Pacientes el resultado de cada cita (`registrarAsistencia`) y Pacientes actualiza `inasistencias_total` e `inasistencias_12m` (recalculado cada noche). Si una inasistencia se corrige, también se descuenta. Pacientes no consulta la agenda. `inasistencias_12m` cuenta las de los últimos 12 meses **posteriores** a `inasistencias_perdonadas_hasta`, y es la que se compara con el umbral. `inasistencias_total` es solo informativa.
 - **PAC-09** Al llegar al umbral configurado (`bloqueo_tras_inasistencias`), según la configuración:
-  - `EXIGIR_ADELANTO`: en adelante, sus reservas online requieren adelanto aunque el servicio no lo pida.
+  - `EXIGIR_ADELANTO`: en adelante, sus reservas online requieren adelanto aunque el servicio no lo pida. Si la clínica no puede cobrar online (antes de M7, plan Gratis o sin método configurado), la reserva queda `PENDIENTE` de aprobación en lugar de exigir el adelanto.
   - `BLOQUEAR_ONLINE`: no puede reservar online; ve el mensaje "Para agendar comunícate al {teléfono}".
-- **PAC-10** El personal ve un indicador en la cita y en la ficha ("2 inasistencias") y puede quitar el bloqueo manualmente con motivo.
+- **PAC-10** El personal ve un indicador en la cita y en la ficha ("2 inasistencias") y puede quitar el bloqueo manualmente con motivo. Al quitarlo se guarda la fecha en `inasistencias_perdonadas_hasta`: el recálculo nocturno no vuelve a bloquearlo por las faltas anteriores.
 
 ## 5. Requisitos — Ficha clínica
 
 - **PAC-11** Antecedentes estructurados; alergias con severidad. Las alergias activas se muestran **siempre** en la cabecera de la ficha y en el detalle de la cita del profesional.
 - **PAC-12** Nota clínica por cita, desde la vista de la cita ("Atender"): motivo, evolución, diagnóstico (texto libre; CIE-10 opcional con buscador), plan. Guardado automático cada 10 s como borrador.
-- **PAC-13** Firma de la nota: al marcar la cita como `ATENDIDA` o manualmente. Después de firmada no se edita, solo se agregan **adendas** con fecha y autor (requisito de integridad del expediente).
+- **PAC-13** Firma de la nota: **solo por acción del profesional**, al pulsar "Terminar" (avisa que la nota se firmará) o "Firmar". El cierre automático de una cita (AGE-20) nunca firma: la nota queda en borrador y aparece en "Notas sin firmar" del profesional. Después de firmada no se edita, solo se agregan **adendas** con fecha y autor (requisito de integridad del expediente).
 - **PAC-14** Plantillas de nota por especialidad (M8): medicina general (SOAP), psicología (sesión), nutrición (medidas: peso, talla, IMC calculado, perímetro abdominal con gráfico de evolución), odontología (procedimiento por pieza).
 - **PAC-15** Adjuntos clínicos (radiografías, laboratorios) cifrados; vista previa de imágenes y PDF dentro del sistema.
 - **PAC-16** Exportar ficha a PDF con membrete de la organización (para el lanzamiento) — audita la exportación.
@@ -154,5 +155,7 @@ plan_tratamiento_item
 
 - Buscar "rojas 7123" encuentra a la paciente Rojas cuyo teléfono contiene 7123 en < 200 ms con 20.000 pacientes.
 - Una nota firmada no puede modificarse por la API (409) y su adenda queda vinculada y visible debajo.
+- Una cita cerrada automáticamente deja su nota en borrador, visible en "Notas sin firmar".
+- Quitar el bloqueo a un paciente con 2 inasistencias sigue vigente después del recálculo nocturno.
 - Una madre que reserva para su hijo con su mismo teléfono no sobreescribe los datos de su propia ficha.
 - Cada lectura de la pestaña Clínica genera un registro en auditoría.
