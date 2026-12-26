@@ -1,0 +1,5 @@
+#!/bin/bash
+# archive_command de PostgreSQL. Nunca envía un archivo sin cifrar.
+set -euo pipefail
+: "${WALG_PGP_KEY_PATH:?falta la clave pública de los respaldos}"
+exec wal-g wal-push "$1"

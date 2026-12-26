@@ -23,7 +23,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-04 | Agenda vinculada a la **ficha del paciente** (alergias, antecedentes) | PAC-07, PAC-11..13, OPE-05, AGE-21 | M3, M4 | ⬜ |
 | N-05 | Ver y gestionar la **agenda desde el celular** | TRV-16, OPE-02 (vista celular), OPE-14 | M1, M4, Lanzamiento | ⬜ |
 | N-06 | Sistema **fácil de aprender** para la secretaria | OPE-10, OPE-11, OPE-15, OPE-16, PLT-03 | M1, M2, M4, M5, Lanzamiento | ⬜ |
-| N-07 | **Estabilidad y soporte** cercano (queja frecuente sobre otros sistemas) | `00` §8–§11, TRV-02, NOT-08, PAG-02; soporte por WhatsApp (`02` §3) | M0, M6, Piloto | ⬜ |
+| N-07 | **Estabilidad y soporte** cercano (queja frecuente sobre otros sistemas) | `00` §8–§11, TRV-02, NOT-08, PAG-02; soporte por WhatsApp (`02` §3) | M0, M6, Piloto | 🟨 |
 | N-08 | **Precio accesible** en bolivianos, sin permanencia | `02` §3, PLT-08, PLT-10 | M1, Lanzamiento | ⬜ |
 | N-09 | **Privacidad** de datos médicos | TRV-09..14, USR-14..16, D-12, D-13 | M3, M4, M5 | ⬜ |
 | N-10 | **Cobrar adelanto** en servicios largos o a pacientes que faltan | PAG-01..06, PRO-10, PAC-09, RES-07 | M3, M7 | ⬜ |

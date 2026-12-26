@@ -1,0 +1,23 @@
+#!/bin/bash
+# Prepara una carpeta de datos VACÍA para volver a un momento dado. PostgreSQL termina el trabajo al arrancar.
+#   restaurar "2026-12-26 14:30:00+00"
+set -euo pipefail
+momento="${1:?indica el momento, por ejemplo: 2026-12-26 14:30:00+00}"
+if [ -s "$PGDATA/PG_VERSION" ]; then
+  echo "La carpeta $PGDATA ya tiene una base. Restaura siempre en un volumen nuevo." >&2
+  exit 1
+fi
+mkdir -p "$PGDATA" && chmod 700 "$PGDATA"
+# El respaldo más reciente que terminó antes de ese momento.
+limite=$(date -u -d "$momento" +%Y-%m-%dT%H:%M:%SZ)
+respaldo=$(wal-g backup-list --detail --json | tr '{' '\n' | sed -n 's/.*"backup_name":"\([^"]*\)".*"finish_time":"\([^".]*\)[^"]*".*/\2Z \1/p' \
+  | sed 's/ZZ /Z /' | sort | awk -v l="$limite" '$1 <= l {b=$2} END {print b}')
+[ -n "$respaldo" ] || { echo "No hay un respaldo anterior a $limite" >&2; exit 1; }
+echo "Restaurando $respaldo hasta $limite"
+wal-g backup-fetch "$PGDATA" "$respaldo"
+cat >> "$PGDATA/postgresql.auto.conf" <<CONF
+restore_command = 'wal-g wal-fetch %f %p'
+recovery_target_time = '$momento'
+recovery_target_action = 'promote'
+CONF
+touch "$PGDATA/recovery.signal"

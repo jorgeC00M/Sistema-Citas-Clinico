@@ -1,0 +1,24 @@
+# Desarrollo: solo la base y el buzón de correos falso. El backend y el frontend corren en tu PC.
+# Las claves de este archivo son públicas y solo sirven en tu PC.
+name: citas-dev
+services:
+  postgres:
+    image: postgres:18
+    ports: ["127.0.0.1:5433:5432"]
+    environment:
+      POSTGRES_DB: citas
+      POSTGRES_PASSWORD: superusuario-local
+      MIGRACION_PASSWORD: migracion-local
+      APP_PASSWORD: app-local
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U citas_app -d citas"]
+      interval: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+volumes:
+  pgdata: {}

@@ -37,11 +37,11 @@ Un usuario puede tener **varios roles** y pertenecer a **varias organizaciones**
 usuario
   id, email (citext, único), telefono, nombre, apellido, password_hash,
   email_verificado_en, dos_factores_activo, dos_factores_secreto (cifrado),
-  ultimo_acceso_en, bloqueado_hasta, intentos_fallidos, estado (ACTIVO|INACTIVO)
+  ultimo_acceso_en, bloqueado_hasta, intentos_fallidos, intentos_desde, estado (ACTIVO|INACTIVO)
 
 membresia
   id, usuario_id, organizacion_id, roles (enum[]), profesional_id (si es profesional),
-  estado (INVITADO|ACTIVO|SUSPENDIDO), invitado_por, creado_en
+  estado (INVITADO|ACTIVO|SUSPENDIDO), permisos_version, invitado_por, creado_en
   único (usuario_id, organizacion_id)
 
 recepcion_profesional         -- qué agendas maneja cada recepcionista
@@ -50,8 +50,15 @@ recepcion_profesional         -- qué agendas maneja cada recepcionista
 permiso_extra                 -- ajustes finos por membresía (opcional)
   membresia_id, permiso, concedido (bool)
 
-sesion
-  id, usuario_id, refresh_token_hash, familia_id, ip, user_agent, creado_en, expira_en, revocado_en
+sesion                        -- un dispositivo
+  id, usuario_id, organizacion_activa_id, ip, user_agent, creado_en, ultimo_uso_en, expira_en,
+  revocado_en, motivo_revocacion
+
+sesion_token                  -- cada refresh token de la sesión; solo su hash
+  token_hash, sesion_id, creado_en, rotado_en
+
+recuperacion_password
+  token_hash, usuario_id, creado_en, expira_en, usado_en
 
 invitacion
   id, organizacion_id, email, roles, profesional_id, token_hash, expira_en, aceptada_en
@@ -67,9 +74,9 @@ cuenta_paciente               -- opcional
 
 ### Personal de la organización
 - **USR-01** Login con email + contraseña. Respuesta: *access token* JWT (15 min, en memoria del front) + *refresh token* (30 días, cookie `HttpOnly; Secure; SameSite=Strict`).
-- **USR-02** Rotación de refresh token en cada uso. Si se reutiliza un token ya rotado, se revoca **toda la familia** de sesiones (posible robo). **Tolerancia de 30 s**: si el token anterior llega otra vez dentro de los 30 segundos siguientes a su rotación (dos pestañas o respuesta perdida), se acepta y no se considera robo. El frontend coordina las pestañas para que solo una renueve.
+- **USR-02** Rotación de refresh token en cada uso. Si se reutiliza un token ya rotado, se revoca **toda la sesión** de ese dispositivo (posible robo). **Tolerancia de 30 s**: si el token anterior llega otra vez dentro de los 30 segundos siguientes a su rotación (dos pestañas o respuesta perdida), se acepta y no se considera robo. El frontend coordina las pestañas para que solo una renueve.
 - **USR-03** El JWT contiene: `sub`, `organizacionId` activa, `roles`, `profesionalId`, `permisosVersion`. Si cambian los permisos de la membresía, se incrementa `permisosVersion` y el siguiente refresh entrega los nuevos. Además, **cada petición** compara `permisosVersion` y el estado de la membresía con los actuales (caché en memoria que se invalida al cambiarlos): un token emitido antes del cambio se rechaza aunque no haya vencido.
-- **USR-04** Bloqueo tras 5 intentos fallidos (15 min) y aviso por email al usuario.
+- **USR-04** Bloqueo tras 5 intentos fallidos (15 min) y aviso por email al usuario. La pantalla muestra el mismo mensaje exista o no la cuenta, para no revelar quién está registrado.
 - **USR-05** Recuperación de contraseña por email (enlace de 1 uso, 30 min). Al cambiarla se cierran todas las sesiones.
 - **USR-06** Segundo factor (TOTP con app autenticadora) **opcional** para todos, **recomendado** para `ADMIN`; el superadmin lo tiene obligatorio.
 - **USR-07** "Mis sesiones": lista de dispositivos con opción de cerrar cada una o todas.

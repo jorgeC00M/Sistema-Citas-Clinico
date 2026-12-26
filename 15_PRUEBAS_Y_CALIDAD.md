@@ -4,7 +4,7 @@ Cómo probar cada módulo por separado, qué casos no pueden fallar y cómo busc
 
 > **En breve:** para programar, §2 y §4; para probar a mano, §5 y §6; para publicar, §7.
 >
-> **Estado actual:** todavía no hay código ni pruebas ejecutadas. Este documento define lo que se escribe junto con cada módulo.
+> **Estado actual:** existen las pruebas de M0. Cómo ejecutarlas está en `docs/desarrollo.md` §3.
 
 ---
 

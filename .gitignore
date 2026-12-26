@@ -17,6 +17,8 @@ node_modules/
 .next/
 out/
 coverage/
+next-env.d.ts
+/frontend/AGENTS.md
 *.tsbuildinfo
 
 # Pruebas E2E

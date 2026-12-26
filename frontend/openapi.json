@@ -1,0 +1,296 @@
+{
+  "components" : {
+    "schemas" : {
+      "AccesoEmitido" : {
+        "properties" : {
+          "expiraEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiraEn", "token" ],
+        "type" : "object"
+      },
+      "Clinica" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "zonaHoraria" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "nombre", "roles", "zonaHoraria" ],
+        "type" : "object"
+      },
+      "Credenciales" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "Eleccion" : {
+        "properties" : {
+          "organizacionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "organizacionId" ],
+        "type" : "object"
+      },
+      "PasswordNueva" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "token" ],
+        "type" : "object"
+      },
+      "Renovacion" : {
+        "properties" : {
+          "organizacionId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "Solicitud" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
+        "type" : "object"
+      },
+      "Yo" : {
+        "properties" : {
+          "apellido" : {
+            "type" : "string"
+          },
+          "clinicaActivaId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "clinicas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Clinica"
+            },
+            "type" : "array"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "apellido", "clinicas", "email", "id", "nombre" ],
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "ProLlajta Citas",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Credenciales"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccesoEmitido"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sesion-controller" ]
+      }
+    },
+    "/api/v1/auth/organizacion" : {
+      "post" : {
+        "operationId" : "elegir",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Eleccion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccesoEmitido"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sesion-controller" ]
+      }
+    },
+    "/api/v1/auth/recuperar" : {
+      "post" : {
+        "operationId" : "recuperar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Solicitud"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "password-controller" ]
+      }
+    },
+    "/api/v1/auth/renovar" : {
+      "post" : {
+        "operationId" : "renovar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Renovacion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccesoEmitido"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sesion-controller" ]
+      }
+    },
+    "/api/v1/auth/restablecer" : {
+      "post" : {
+        "operationId" : "restablecer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordNueva"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "password-controller" ]
+      }
+    },
+    "/api/v1/auth/salir" : {
+      "post" : {
+        "operationId" : "salir",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sesion-controller" ]
+      }
+    },
+    "/api/v1/yo" : {
+      "get" : {
+        "operationId" : "yo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Yo"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "yo-controller" ]
+      }
+    }
+  }
+}

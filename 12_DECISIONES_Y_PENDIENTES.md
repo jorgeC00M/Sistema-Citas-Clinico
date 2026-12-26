@@ -1,6 +1,6 @@
 # 12 — Decisiones y pendientes
 
-> **En breve:** §1 explica por qué se eligió cada cosa, §2 lista lo que falta responder y §3 los riesgos. Las decisiones vigentes de tecnología son D-24 a D-37; las reglas de estados, D-38 a D-43.
+> **En breve:** §1 explica por qué se eligió cada cosa, §2 lista lo que falta responder y §3 los riesgos. Las decisiones vigentes de tecnología son D-24 a D-37; las reglas de estados, D-38 a D-43; las de M0, D-44 a D-46.
 
 Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay que resolver antes del paso indicado.
 
@@ -53,6 +53,9 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | D-41 | **El pago manda**: el cobro se calcula y la cita guarda una copia; el crédito se lleva por movimientos (26/12/2026) | Tres estados independientes podían contradecirse y el sobrante de un crédito se perdía | Editar cada estado por separado |
 | D-42 | **La organización y la suscripción guardan cosas distintas**: si puede operar, y qué plan tiene (26/12/2026) | La prueba y su vencimiento estaban en dos lugares | Un solo estado que mezcle ambos |
 | D-43 | **Con el número de WhatsApp compartido, se pregunta al paciente a qué clínica escribe** cuando no se sabe (26/12/2026) | Mostrar un mensaje a la clínica equivocada podría exponer datos de salud | Enviarlo a la última clínica; mostrarlo a todas |
+| D-44 | **El refresh token es un valor aleatorio** guardado como hash, en lugar de un JWT con su propio secreto (26/12/2026) | Se puede revocar al instante y hay un secreto menos que cuidar. Detalle en `docs/adr/0003` | Refresh token JWT |
+| D-45 | **Respaldos cifrados con clave pública (OpenPGP)**; la privada nunca está en el servidor (26/12/2026) | Quien entre al servidor no puede leer respaldos anteriores | Una sola clave simétrica en el servidor |
+| D-46 | **Los detalles técnicos van en `docs/adr/`**; aquí queda solo la decisión (26/12/2026) | ROB-35, sin alargar este documento | Todo en un solo lugar |
 
 > Para cambiar una decisión, agregar una fila nueva "D-xx reemplaza a D-yy" con fecha y motivo; no borrar la anterior.
 

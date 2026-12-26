@@ -44,6 +44,10 @@ Los motivos están en las decisiones D-24 a D-37 de [12_DECISIONES_Y_PENDIENTES]
 | [14_ROBUSTEZ_Y_OPERACION](14_ROBUSTEZ_Y_OPERACION.md) | Registro de eventos, RLS seguro, rotación de claves, respaldos continuos, despliegues, WhatsApp de respaldo, alertas, pruebas de carga y fallas, soporte, aspectos legales |
 | [15_PRUEBAS_Y_CALIDAD](15_PRUEBAS_Y_CALIDAD.md) | Cómo se comunican y prueban los módulos, datos ficticios, casos de prueba, flujo manual para buscar bugs, condiciones para publicar |
 
+## Código
+
+En construcción: M0 (base, login y aislamiento). Para levantarlo en tu PC, sigue [docs/desarrollo.md](docs/desarrollo.md).
+
 ## Cómo leerlo
 
 Cada documento empieza con un resumen **En breve**. Si es tu primera lectura, basta con esos resúmenes.

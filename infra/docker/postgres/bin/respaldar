@@ -1,0 +1,9 @@
+#!/bin/bash
+# Respaldo diario. WAL-G hace uno completo por semana y seis incrementales (WALG_DELTA_MAX_STEPS=6).
+# Conserva 5 completos: siempre se puede volver a cualquier minuto de los últimos 30 días.
+set -euo pipefail
+: "${WALG_PGP_KEY_PATH:?los respaldos deben ir cifrados: falta WALG_PGP_KEY_PATH}"
+export PGUSER="${POSTGRES_USER:-postgres}" PGDATABASE="${POSTGRES_DB:-postgres}" PGHOST=/var/run/postgresql
+wal-g backup-push "$PGDATA"
+wal-g delete retain FULL 5 --confirm
+wal-g backup-list

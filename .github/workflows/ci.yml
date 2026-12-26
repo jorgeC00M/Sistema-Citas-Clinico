@@ -1,0 +1,166 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, developer, jorge]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# Las acciones se fijan por commit y no por etiqueta: una etiqueta se puede mover (ROB-38).
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 25, cache: maven }
+      # Incluye límites entre módulos, aislamiento entre clínicas y el contrato OpenAPI.
+      - run: ./mvnw -B -ntp verify
+        working-directory: backend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: api, path: backend/target/citas.jar, retention-days: 3 }
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - name: El cliente generado coincide con el contrato
+        run: npm run api && git diff --exit-code -- lib/api
+      - run: npm run tipos
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: |
+            frontend/.next/standalone
+            frontend/.next/static
+          include-hidden-files: true
+          retention-days: 3
+
+  recorridos:
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 25 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: api, path: backend/target }
+      - run: docker compose -f infra/docker-compose.dev.yml up -d --wait
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Levantar el sistema
+        run: |
+          (cd backend && SPRING_PROFILES_ACTIVE=dev java -jar target/citas.jar > ../api.log 2>&1 &)
+          (cd frontend && npm run dev > ../web.log 2>&1 &)
+          timeout 90 bash -c 'until curl -sf localhost:8080/actuator/health/readiness && curl -sf localhost:3000/ingresar > /dev/null; do sleep 2; done'
+      - run: npm test
+        working-directory: e2e
+      - if: failure()
+        run: tail -50 api.log web.log
+
+  respaldos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: infra/docker/postgres
+          tags: citas-postgres:ci
+          load: true
+          cache-from: type=gha,scope=postgres
+          cache-to: type=gha,scope=postgres,mode=max
+      - run: infra/scripts/probar-respaldo.sh citas-postgres:ci
+
+  vulnerabilidades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  # ROB-10: la última versión publicada debe seguir funcionando con las migraciones nuevas. Empieza con el primer tag.
+  migracion-compatible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: anterior
+        run: echo "tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+      - if: steps.anterior.outputs.tag != ''
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 25, cache: maven }
+      - if: steps.anterior.outputs.tag != ''
+        env: { TAG: "${{ steps.anterior.outputs.tag }}" }
+        run: |
+          migraciones=backend/src/main/resources/db/migration
+          if ! git diff --quiet --diff-filter=MDR "$TAG" HEAD -- "$migraciones"; then
+            echo "::error::Una migración ya publicada no se puede cambiar. Crea una nueva."; exit 1
+          fi
+          git worktree add ../anterior "$TAG"
+          cp "$migraciones"/*.sql "../anterior/$migraciones/"
+          cd ../anterior/backend && ./mvnw -B -ntp test
+
+  publicar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, recorridos, respaldos, vulnerabilidades, migracion-compatible]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix:
+        include:
+          - { nombre: api, contexto: backend, archivo: infra/docker/api.Dockerfile, artefacto: api, destino: backend/target }
+          - { nombre: web, contexto: frontend, archivo: infra/docker/web.Dockerfile, artefacto: web, destino: frontend/.next }
+          - { nombre: postgres, contexto: infra/docker/postgres, archivo: infra/docker/postgres/Dockerfile }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - if: matrix.artefacto
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "${{ matrix.artefacto }}", path: "${{ matrix.destino }}" }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - id: nombre
+        run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/citas-${{ matrix.nombre }}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.contexto }}
+          file: ${{ matrix.archivo }}
+          tags: ${{ steps.nombre.outputs.imagen }}
+          load: true
+          cache-from: type=gha,scope=${{ matrix.nombre }}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: { image-ref: "${{ steps.nombre.outputs.imagen }}", severity: CRITICAL, ignore-unfixed: true, exit-code: "1" }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: docker push "${{ steps.nombre.outputs.imagen }}"

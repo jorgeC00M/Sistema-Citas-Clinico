@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Paleta provisional hasta definir la marca (P-15). Contraste AA sobre blanco. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-marca: #0f766e;
+  --color-marca-fuerte: #115e59;
+  --color-marca-suave: #f0fdfa;
+  --color-tinta: #0f172a;
+  --color-tenue: #475569;
+  --color-borde: #cbd5e1;
+  --color-fondo: #f8fafc;
+  --color-error: #b91c1c;
+  --color-error-suave: #fef2f2;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo text-tinta min-h-dvh font-sans text-base antialiased;
+  }
+  :focus-visible {
+    @apply outline-marca outline-2 outline-offset-2;
+  }
+}

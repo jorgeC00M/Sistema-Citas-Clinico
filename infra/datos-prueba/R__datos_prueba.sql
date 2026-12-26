@@ -1,0 +1,33 @@
+-- Datos ficticios para desarrollo y pruebas (15_PRUEBAS_Y_CALIDAD §3). Nunca se incluyen en la imagen de producción.
+-- Todos entran con la contraseña: prueba-local-2027
+
+insert into organizacion (id, nombre, slug, tipo, perfil) values
+  ('0a000000-0000-7000-8000-000000000001', 'Dental Sonrisas', 'dental-sonrisas', 'CLINICA', 'ODONTOLOGICO'),
+  ('0b000000-0000-7000-8000-000000000001', 'Consultorio Dr. López', 'dr-lopez', 'CONSULTORIO', 'MEDICO')
+on conflict (id) do nothing;
+
+insert into usuario (id, email, nombre, apellido, password_hash, email_verificado_en)
+select id::uuid, email, nombre, apellido, '$argon2id$v=19$m=19456,t=2,p=1$tDWZTV1AkRaZE3ax+8/hwA$E+jbiHJIfngwi96XnkcbQwrFw0Sa4mI6DRkqpkXaMR8', now()
+from (values
+  ('0c000000-0000-7000-8000-000000000001', 'pedro@sonrisas.test', 'Pedro', 'Salinas'),
+  ('0c000000-0000-7000-8000-000000000002', 'ana@sonrisas.test',   'Ana',   'Rojas'),
+  ('0c000000-0000-7000-8000-000000000003', 'luis@sonrisas.test',  'Luis',  'Vargas'),
+  ('0c000000-0000-7000-8000-000000000004', 'carla@sonrisas.test', 'Carla', 'Quispe'),
+  ('0c000000-0000-7000-8000-000000000005', 'mario@drlopez.test',  'Mario', 'López')
+) as u (id, email, nombre, apellido)
+on conflict (id) do nothing;
+
+-- membresia tiene FORCE RLS: también aquí hay que indicar la clínica.
+select set_config('app.organizacion_id', '0a000000-0000-7000-8000-000000000001', true);
+insert into membresia (usuario_id, organizacion_id, roles, estado) values
+  ('0c000000-0000-7000-8000-000000000001', ctx_organizacion(), '{ADMIN}', 'ACTIVO'),
+  ('0c000000-0000-7000-8000-000000000002', ctx_organizacion(), '{PROFESIONAL}', 'ACTIVO'),
+  ('0c000000-0000-7000-8000-000000000003', ctx_organizacion(), '{PROFESIONAL}', 'ACTIVO'),
+  ('0c000000-0000-7000-8000-000000000004', ctx_organizacion(), '{RECEPCION}', 'ACTIVO')
+on conflict (usuario_id, organizacion_id) do nothing;
+
+select set_config('app.organizacion_id', '0b000000-0000-7000-8000-000000000001', true);
+insert into membresia (usuario_id, organizacion_id, roles, estado) values
+  ('0c000000-0000-7000-8000-000000000005', ctx_organizacion(), '{ADMIN,PROFESIONAL}', 'ACTIVO'),
+  ('0c000000-0000-7000-8000-000000000003', ctx_organizacion(), '{PROFESIONAL}', 'ACTIVO')
+on conflict (usuario_id, organizacion_id) do nothing;

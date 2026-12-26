@@ -1,0 +1,31 @@
+# Desarrollo local: funciona con infra/docker-compose.dev.yml sin configurar nada.
+# Estos secretos son públicos. Nunca usarlos fuera de esta PC.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/citas}
+    username: citas_app
+    password: app-local
+  flyway:
+    enabled: true
+    user: citas_migracion
+    password: migracion-local
+    locations: classpath:db/migration,filesystem:../infra/datos-prueba
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.required: false
+
+app:
+  url: ${APP_URL:http://localhost:3000}
+  correo-remitente: ProLlajta Citas <no-responder@prollajta.test>
+  acceso:
+    jwt-secreto: solo-para-desarrollo-no-usar-en-produccion
+    cookie-segura: false
+  cifrado:
+    claves: k1:c29sby1wYXJhLWRlc2Fycm9sbG8tMzItYnl0ZXMhISE=
+    activa: k1
+
+springdoc.api-docs.enabled: true
+logging.structured.format.console: ""

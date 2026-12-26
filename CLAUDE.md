@@ -2,7 +2,9 @@
 
 SaaS web de reservas de citas para clínicas médicas y odontológicas. Una sola base PostgreSQL para todos los clientes, aislados por `organizacion_id`.
 
-**Estado:** solo existe el plan. Próximo paso: M0. Actualizar esta línea al cerrar cada módulo.
+**Estado:** M0 construido y con pruebas automáticas en verde; falta su cierre (flujo manual y pendientes del dueño: P-07, P-14, P-20). Próximo paso: M1. Actualizar esta línea al cerrar cada módulo.
+
+Cómo levantarlo, probarlo y dónde va cada cosa: `docs/desarrollo.md`.
 
 ## Stack
 

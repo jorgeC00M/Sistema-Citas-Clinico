@@ -1,0 +1,94 @@
+# Producción. El servidor solo descarga imágenes; nunca compila (00_ARQUITECTURA_DOCKER §4 y §5).
+#   docker compose -f docker-compose.prod.yml run --rm migrar
+#   docker compose -f docker-compose.prod.yml up -d
+# Si el servidor no tiene ya un proxy, agregar: --profile proxy
+name: citas
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    image: ${REGISTRO:?}/citas-postgres:${VERSION:?}
+    env_file: .env.postgres
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ${CLAVE_PUBLICA_RESPALDOS:?}:/etc/respaldos/publica.asc:ro
+    environment:
+      POSTGRES_DB: citas
+      WALG_PGP_KEY_PATH: /etc/respaldos/publica.asc
+      WALG_COMPRESSION_METHOD: zstd
+      WALG_DELTA_MAX_STEPS: 6
+    networks: [datos, salida]
+    mem_limit: 512m
+    shm_size: 128m
+    stop_grace_period: 1m
+    restart: unless-stopped
+    logging: *logs
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U citas_app -d citas"]
+      interval: 10s
+      start_period: 30s
+
+  migrar:
+    image: ${REGISTRO:?}/citas-api:${VERSION:?}
+    command: migrar
+    profiles: [migrar]
+    env_file: .env.migrar
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/citas
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [datos]
+    mem_limit: 256m
+    logging: *logs
+
+  api:
+    image: ${REGISTRO:?}/citas-api:${VERSION:?}
+    env_file: .env.api
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/citas
+      SPRING_DATASOURCE_USERNAME: citas_app
+      JAVA_TOOL_OPTIONS: "-XX:+UseSerialGC -XX:MaxRAMPercentage=60"
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [datos, salida, proxy]
+    mem_limit: 768m
+    stop_grace_period: 40s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logs
+
+  web:
+    image: ${REGISTRO:?}/citas-web:${VERSION:?}
+    networks: [proxy]
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *logs
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [proxy]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMINIO: ${DOMINIO:-}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks: [proxy, salida]
+    mem_limit: 64m
+    restart: unless-stopped
+    logging: *logs
+
+networks:
+  # Sin salida a internet ni puertos publicados.
+  datos: { internal: true }
+  salida: {}
+  proxy: {}
+volumes:
+  pgdata: {}
+  caddy: {}

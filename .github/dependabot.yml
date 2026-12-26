@@ -1,0 +1,7 @@
+version: 2
+updates:
+  - { package-ecosystem: maven, directory: /backend, schedule: { interval: monthly }, groups: { menores: { update-types: [minor, patch] } } }
+  - { package-ecosystem: npm, directories: [/frontend, /e2e], schedule: { interval: monthly }, groups: { menores: { update-types: [minor, patch] } } }
+  - { package-ecosystem: docker, directory: /infra/docker, schedule: { interval: monthly } }
+  - { package-ecosystem: docker, directory: /infra/docker/postgres, schedule: { interval: monthly } }
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }

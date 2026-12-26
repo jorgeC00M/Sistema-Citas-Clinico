@@ -110,14 +110,15 @@ sistema-clinico/
 │   └── lib/api/                      # cliente generado desde OpenAPI (no editar a mano)
 ├── e2e/                              # Playwright
 ├── infra/
+│   ├── datos-prueba/                 # clínicas y usuarios ficticios
 │   ├── docker/                       # Dockerfiles
-│   ├── docker-compose.yml
 │   ├── docker-compose.dev.yml
 │   ├── docker-compose.prod.yml
 │   ├── runbooks/
 │   └── scripts/
+├── 00_… a 15_….md                   # estos documentos
 └── docs/
-    ├── plan/                         # estos documentos
+    ├── desarrollo.md                 # cómo levantar el proyecto
     └── adr/                          # decisiones técnicas
 ```
 
@@ -229,7 +230,7 @@ No se usan **MinIO** (su edición comunitaria quedó en mantenimiento y sin bina
 | `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | jdbc:postgresql://postgres:5432/citas | Usuario de la aplicación, **sin** `BYPASSRLS` |
 | `FLYWAY_USER` / `FLYWAY_PASSWORD` | | Solo en el contenedor de migraciones |
 | `API_URL_INTERNA` | http://api:8080 | Llamadas de Next.js desde el servidor |
-| `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | (64 bytes aleatorios) | |
+| `JWT_ACCESS_SECRET` | (64 bytes aleatorios) | Firma del *access token*. El *refresh token* es aleatorio y no necesita secreto |
 | `DATA_ENCRYPTION_KEYS` | `k1:base64…,k2:base64…` | Llavero de claves AES-256 versionadas (ROB-04) |
 | `DATA_ENCRYPTION_ACTIVE_KEY` | `k2` | Clave con la que se cifra lo nuevo |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | | Archivos |
