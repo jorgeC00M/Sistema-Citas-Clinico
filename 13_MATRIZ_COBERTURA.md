@@ -57,7 +57,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 |---|---|---|---|---|
 | N-30 | Documento **CI con complemento y expedido** | `01` §2, PAC-01 | M3 | ⬜ |
 | N-31 | **Feriados** nacionales y departamentales | PRO-17, PLT-15 | M2, Lanzamiento | ⬜ |
-| N-32 | Teléfonos **+591**, moneda **Bs**, zona `America/La_Paz` | `01` §2, D-08, D-09 | M0 | ⬜ |
+| N-32 | Teléfonos **+591**, moneda **Bs**, zona `America/La_Paz` | `01` §2, D-08, D-09 | M0 | 🟨 |
 | N-33 | Pago por **QR interbancario** | PAG-01..05, D-11 | M7 | ⬜ |
 | N-34 | Confidencialidad del **expediente clínico** (Ley 3131) | TRV-13, PAC-13, D-12, D-13, P-07 | M3 | ⬜ |
 | N-35 | Conexiones lentas y celulares de gama media | `00` §10, RES (criterios de rendimiento), TRV-16 | M5 | ⬜ |
@@ -67,26 +67,26 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | # | Necesidad | Requisitos | Paso | Estado |
 |---|---|---|---|---|
 | N-40 | Ningún evento ni recordatorio se pierde por fallas | ROB-01, ROB-02, ROB-20, NOT-03 | M4, M6 | ⬜ |
-| N-41 | Aislamiento real entre organizaciones bajo concurrencia | TRV-01, TRV-02, ROB-03 | M0 | ⬜ |
-| N-42 | Poder rotar claves de cifrado y no perderlas | TRV-09, ROB-04..06 | M0, M3, Lanzamiento | ⬜ |
-| N-43 | Perder como máximo minutos de datos y recuperarse en horas | ROB-07, ROB-08, ROB-11, ROB-12 | M0, Piloto, Lanzamiento | ⬜ |
-| N-44 | Actualizar sin cortar el servicio | ROB-09, ROB-10 | M0, Lanzamiento | ⬜ |
+| N-41 | Aislamiento real entre organizaciones bajo concurrencia | TRV-01, TRV-02, ROB-03 | M0 | ✅ |
+| N-42 | Poder rotar claves de cifrado y no perderlas | TRV-09, ROB-04..06 | M0, M3, Lanzamiento | 🟨 |
+| N-43 | Perder como máximo minutos de datos y recuperarse en horas | ROB-07, ROB-08, ROB-11, ROB-12 | M0, Piloto, Lanzamiento | 🟨 |
+| N-44 | Actualizar sin cortar el servicio | ROB-09, ROB-10 | M0, Lanzamiento | 🟨 |
 | N-45 | No depender de un solo número de WhatsApp ni de un proveedor caído | ROB-13..15, ROB-37 | M6 | ⬜ |
 | N-46 | Enterarse de los problemas antes que el cliente | ROB-16, ROB-17, ROB-21, ROB-25, ROB-26 | M4, M6, Piloto, Lanzamiento | ⬜ |
 | N-47 | Probar el sistema bajo carga, fallas y casos aleatorios | ROB-18..21 | M4, M6, Piloto, Lanzamiento | ⬜ |
-| N-48 | Auditoría confiable y protección contra abuso y ataques | ROB-22, ROB-23, ROB-36, ROB-38, ROB-39 | M0, M3, M5, Lanzamiento | ⬜ |
+| N-48 | Auditoría confiable y protección contra abuso y ataques | ROB-22, ROB-23, ROB-36, ROB-38, ROB-39 | M0, M3, M5, Lanzamiento | 🟨 |
 | N-49 | Rendimiento sostenido con años de datos | ROB-24, ROB-25 | M4, Lanzamiento | ⬜ |
 | N-50 | Dar soporte y resolver incidentes rápido | ROB-27..29 | Piloto, Lanzamiento | ⬜ |
-| N-51 | Respaldo legal frente a clínicas y pacientes | ROB-30..32 | M0, M3, Piloto | ⬜ |
+| N-51 | Respaldo legal frente a clínicas y pacientes | ROB-30..32 | M0, M3, Piloto | 🟨 |
 | N-52 | Diseñar con usuarios reales y medir el uso | ROB-33, ROB-34 | M2, M5 | ⬜ |
-| N-53 | Que el proyecto no dependa de una sola persona | ROB-35 | M0 | ⬜ |
+| N-53 | Que el proyecto no dependa de una sola persona | ROB-35 | M0 | 🟨 |
 | N-54 | Que ningún proceso quede atascado y que todo cierre automático se pueda corregir | `01` §6 ter, AGE-06, AGE-14, AGE-20, NOT-06, NOT-08, PAG-02, PLT-08, ROB-01, D-38 a D-43 | M1, M3 a M7 | ⬜ |
 
 ### Modelo de negocio
 
 | # | Necesidad | Requisitos | Paso | Estado |
 |---|---|---|---|---|
-| N-60 | Varios clientes en una sola base, cada uno con sus propios usuarios | TRV-01..02, USR-11..16, ROB-03 | M0, M1, M3, M4 | ⬜ |
+| N-60 | Varios clientes en una sola base, cada uno con sus propios usuarios | TRV-01..02, USR-11..16, ROB-03 | M0, M1, M3, M4 | 🟨 |
 | N-61 | Servir a clínicas médicas y odontológicas con el mismo sistema | PLT-18 | M1 | ⬜ |
 | N-62 | Poder vender el sistema instalado sin mantener otra versión | PLT-19, D-33, D-34 | M8 | ⬜ |
 | N-63 | Funcionar en un VPS pequeño durante el piloto | `00` §5, D-27..D-32 | M0, Piloto | ⬜ |
