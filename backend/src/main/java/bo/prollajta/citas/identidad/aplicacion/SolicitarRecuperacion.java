@@ -3,7 +3,7 @@ package bo.prollajta.citas.identidad.aplicacion;
 import bo.prollajta.citas.auditoria.Auditoria;
 import bo.prollajta.citas.compartido.contexto.Contexto;
 import bo.prollajta.citas.compartido.contexto.Transacciones;
-import bo.prollajta.citas.identidad.datos.Recuperaciones;
+import bo.prollajta.citas.identidad.datos.Enlaces;
 import bo.prollajta.citas.identidad.datos.UsuarioRepositorio;
 import bo.prollajta.citas.identidad.dominio.Usuario;
 import bo.prollajta.citas.mensajeria.Correos;
@@ -23,17 +23,17 @@ public class SolicitarRecuperacion {
 
     private final Transacciones transacciones;
     private final UsuarioRepositorio usuarios;
-    private final Recuperaciones recuperaciones;
+    private final Enlaces enlaces;
     private final Auditoria auditoria;
     private final Correos correos;
     private final Clock reloj;
     private final String appUrl;
 
-    SolicitarRecuperacion(Transacciones transacciones, UsuarioRepositorio usuarios, Recuperaciones recuperaciones,
+    SolicitarRecuperacion(Transacciones transacciones, UsuarioRepositorio usuarios, Enlaces enlaces,
             Auditoria auditoria, Correos correos, Clock reloj, @Value("${app.url}") String appUrl) {
         this.transacciones = transacciones;
         this.usuarios = usuarios;
-        this.recuperaciones = recuperaciones;
+        this.enlaces = enlaces;
         this.auditoria = auditoria;
         this.correos = correos;
         this.reloj = reloj;
@@ -55,7 +55,7 @@ public class SolicitarRecuperacion {
         var secreto = SecretoAleatorio.nuevo();
         transacciones.hacerEn(Contexto.soloUsuario(usuario.id()), () -> {
             var ahora = reloj.instant();
-            recuperaciones.crear(secreto.hash(), usuario.id(), ahora, ahora.plus(VIGENCIA));
+            enlaces.crear(Enlaces.Uso.RECUPERAR_PASSWORD, secreto.hash(), usuario.id(), ahora, ahora.plus(VIGENCIA));
             auditoria.registrar("RECUPERACION_SOLICITADA", "usuario", usuario.id());
             // El código va después de "#": el navegador no lo envía al servidor y no queda en los logs.
             correos.enviar(new Correos.Correo(usuario.email(), "Cambia tu contraseña", """

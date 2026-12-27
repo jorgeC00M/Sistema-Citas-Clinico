@@ -21,10 +21,10 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-02 | Dejar de **atender llamadas y WhatsApp** solo para agendar | RES-01..13, RES-17, RES-21..22 | M5, M7, M8 | ⬜ |
 | N-03 | **Recuperar huecos** que deja una cancelación | AGE-22..26, AGE-17 | M8 | ⬜ |
 | N-04 | Agenda vinculada a la **ficha del paciente** (alergias, antecedentes) | PAC-07, PAC-11..13, OPE-05, AGE-21 | M3, M4 | ⬜ |
-| N-05 | Ver y gestionar la **agenda desde el celular** | TRV-16, OPE-02 (vista celular), OPE-14 | M1, M4, Lanzamiento | ⬜ |
-| N-06 | Sistema **fácil de aprender** para la secretaria | OPE-10, OPE-11, OPE-15, OPE-16, PLT-03 | M1, M2, M4, M5, Lanzamiento | ⬜ |
+| N-05 | Ver y gestionar la **agenda desde el celular** | TRV-16, OPE-02 (vista celular), OPE-14 | M1, M4, Lanzamiento | 🟨 |
+| N-06 | Sistema **fácil de aprender** para la secretaria | OPE-10, OPE-11, OPE-15, OPE-16, PLT-03 | M1, M2, M4, M5, Lanzamiento | 🟨 |
 | N-07 | **Estabilidad y soporte** cercano (queja frecuente sobre otros sistemas) | `00` §8–§11, TRV-02, NOT-08, PAG-02; soporte por WhatsApp (`02` §3) | M0, M6, Piloto | 🟨 |
-| N-08 | **Precio accesible** en bolivianos, sin permanencia | `02` §3, PLT-08, PLT-10 | M1, Lanzamiento | ⬜ |
+| N-08 | **Precio accesible** en bolivianos, sin permanencia | `02` §3, PLT-08, PLT-10 | M1, Lanzamiento | 🟨 |
 | N-09 | **Privacidad** de datos médicos | TRV-09..14, USR-14..16, D-12, D-13 | M3, M4, M5 | ⬜ |
 | N-10 | **Cobrar adelanto** en servicios largos o a pacientes que faltan | PAG-01..06, PRO-10, PAC-09, RES-07 | M3, M7 | ⬜ |
 | N-11 | **Control de caja e ingresos** | PAG-07..20, OPE-07 | M7, M8 | ⬜ |
@@ -32,7 +32,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-13 | Funciones propias de **odontología** (odontograma, plan de tratamiento, controles) | PAC-18..23, PAG-11 | M8 | ⬜ |
 | N-14 | Pacientes de **urgencia / sobreturnos** | AGE-09, AGE-08 | M4 | ⬜ |
 | N-15 | **Vacaciones e imprevistos** sin caos | PRO-16, PRO-19, AGE-17, OPE-01 (retraso) | M2, M4, M8 | ⬜ |
-| N-16 | **Varios profesionales, sedes y recursos** (clínicas) | PRO-05..06, USR-11..16, AGE-01 (cualquier profesional), PAG-19 | M1, M2, M3, M4, M8 | ⬜ |
+| N-16 | **Varios profesionales, sedes y recursos** (clínicas) | PRO-05..06, USR-11..16, AGE-01 (cualquier profesional), PAG-19 | M1, M2, M3, M4, M8 | 🟨 |
 | N-17 | **No pagar mensajes** que no se leen | NOT-01, NOT-09, NOT-13, PLT-09 | M6 | ⬜ |
 | N-18 | No perder el **descanso** respondiendo mensajes de noche | RES-01..13 (24/7 sin intervención), NOT-05, RES-21 | M5, M6, M7, M8 | ⬜ |
 
@@ -80,14 +80,14 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-51 | Respaldo legal frente a clínicas y pacientes | ROB-30..32 | M0, M3, Piloto | 🟨 |
 | N-52 | Diseñar con usuarios reales y medir el uso | ROB-33, ROB-34 | M2, M5 | ⬜ |
 | N-53 | Que el proyecto no dependa de una sola persona | ROB-35 | M0 | 🟨 |
-| N-54 | Que ningún proceso quede atascado y que todo cierre automático se pueda corregir | `01` §6 ter, AGE-06, AGE-14, AGE-20, NOT-06, NOT-08, PAG-02, PLT-08, ROB-01, D-38 a D-43 | M1, M3 a M7 | ⬜ |
+| N-54 | Que ningún proceso quede atascado y que todo cierre automático se pueda corregir | `01` §6 ter, AGE-06, AGE-14, AGE-20, NOT-06, NOT-08, PAG-02, PLT-08, ROB-01, D-38 a D-43 | M1, M3 a M7 | 🟨 |
 
 ### Modelo de negocio
 
 | # | Necesidad | Requisitos | Paso | Estado |
 |---|---|---|---|---|
 | N-60 | Varios clientes en una sola base, cada uno con sus propios usuarios | TRV-01..02, USR-11..16, ROB-03 | M0, M1, M3, M4 | 🟨 |
-| N-61 | Servir a clínicas médicas y odontológicas con el mismo sistema | PLT-18 | M1 | ⬜ |
+| N-61 | Servir a clínicas médicas y odontológicas con el mismo sistema | PLT-18 | M1 | 🟨 |
 | N-62 | Poder vender el sistema instalado sin mantener otra versión | PLT-19, D-33, D-34 | M8 | ⬜ |
 | N-63 | Funcionar en un VPS pequeño durante el piloto | `00` §5, D-27..D-32 | M0, Piloto | ⬜ |
 
@@ -95,8 +95,8 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 
 | # | Necesidad | Dónde se resuelve | Paso | Estado |
 |---|---|---|---|---|
-| N-70 | Probar cada módulo por separado | `00` §3, `15` §2, D-35 | M0 en adelante | ⬜ |
-| N-71 | Encontrar y seguir bugs de forma ordenada | `15` §5 y §6 | M0 en adelante | ⬜ |
+| N-70 | Probar cada módulo por separado | `00` §3, `15` §2, D-35 | M0 en adelante | 🟨 |
+| N-71 | Encontrar y seguir bugs de forma ordenada | `15` §5 y §6 | M0 en adelante | 🟨 |
 
 ## 2. Sistemas de referencia → qué se toma
 

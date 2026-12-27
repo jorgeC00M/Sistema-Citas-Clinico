@@ -236,6 +236,8 @@ No se usan **MinIO** (su edición comunitaria quedó en mantenimiento y sin bina
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | | Archivos |
 | `BACKUP_S3_*` | | Respaldos: **otro proveedor y otras credenciales** |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | | |
+| `ALERTAS_EMAIL` | soporte@prollajta.bo | Quién recibe los avisos del superadministrador (pagos por revisar) |
+| `INSTRUCCIONES_PAGO` | (texto) | A dónde pagan las clínicas su plan; se muestra tal cual |
 | `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | | WhatsApp Cloud API |
 | `PAY_PROVIDER`, `PAY_API_KEY`, `PAY_WEBHOOK_SECRET` | `libelula` | Pasarela QR |
 | `SENTRY_DSN` | (opcional) | Errores |

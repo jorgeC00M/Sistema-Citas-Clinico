@@ -21,9 +21,10 @@ Prefijo de requisitos: **TRV**.
 
 ### Tablas con tratamiento especial
 - `organizacion` y `usuario` no llevan la política por organización: hacen falta para resolver el slug público y para iniciar sesión. El backend solo expone de ellas los campos necesarios.
-- `sesion`, `sesion_token` y `recuperacion_password` pertenecen a un usuario, no a una organización: tampoco llevan la política.
+- `sesion`, `sesion_token`, `recuperacion_password` y `verificacion_email` pertenecen a un usuario, no a una organización: tampoco llevan la política.
 - `membresia` permite además leer las filas del propio usuario (`app.usuario_id`), **solo mientras no hay organización activa**, para elegirla al entrar.
-- Los enlaces de cita (`/c/{token}`) y los webhooks llegan sin organización: una función de base de datos con permisos mínimos devuelve solo el `organizacion_id`, y el resto se consulta ya con el contexto fijado.
+- Los enlaces de cita (`/c/{token}`), los de invitación y los webhooks llegan sin organización: una función de base de datos con permisos mínimos devuelve solo el `organizacion_id`, y el resto se consulta ya con el contexto fijado.
+- El superadministrador trabaja en una organización a la vez, con el contexto de esa organización. Para la lista de todas, una función de base de datos devuelve solo datos administrativos, y solo si quien pregunta es superadministrador.
 - `mensaje_sin_asignar` guarda, cifrados y por 24 h como máximo, los mensajes de WhatsApp cuya clínica todavía no se conoce (NOT-06). No tiene `organizacion_id`, ninguna organización puede leerla y solo la usa el proceso que recibe los mensajes.
 
 ### Contexto fuera de una petición

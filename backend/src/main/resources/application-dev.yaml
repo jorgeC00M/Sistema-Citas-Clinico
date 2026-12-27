@@ -20,9 +20,12 @@ spring:
 app:
   url: ${APP_URL:http://localhost:3000}
   correo-remitente: ProLlajta Citas <no-responder@prollajta.test>
+  correo-alertas: soporte@prollajta.test
+  instrucciones-pago: "Banco de Prueba, cuenta 000-000 a nombre de ProLlajta (datos ficticios)."
   acceso:
     jwt-secreto: solo-para-desarrollo-no-usar-en-produccion
     cookie-segura: false
+    registros-por-hora: 1000
   cifrado:
     claves: k1:c29sby1wYXJhLWRlc2Fycm9sbG8tMzItYnl0ZXMhISE=
     activa: k1

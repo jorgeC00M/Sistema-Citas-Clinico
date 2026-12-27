@@ -20,12 +20,14 @@ public class Usuario {
     @Id
     private UUID id;
 
-    @Column(columnDefinition = "citext")
+    @Column(columnDefinition = "citext", updatable = false)
     private String email;
 
+    private String telefono;
     private String nombre;
     private String apellido;
     private String passwordHash;
+    private Instant emailVerificadoEn;
     private Instant ultimoAccesoEn;
     private int intentosFallidos;
     private Instant intentosDesde;
@@ -34,7 +36,36 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     private Estado estado;
 
+    /** El sistema no puede cambiarlo: la base no le da permiso. */
+    @Column(insertable = false, updatable = false)
+    private boolean superadmin;
+
     protected Usuario() {}
+
+    public Usuario(UUID id, String email, String nombre, String apellido, String telefono, String passwordHash) {
+        this.id = id;
+        this.email = email;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.telefono = telefono;
+        this.passwordHash = passwordHash;
+        this.estado = Estado.ACTIVO;
+    }
+
+    /** La cuenta existía, pero su correo nunca se confirmó: pasa a quien sí lo demostró. */
+    public void tomarPosesion(String nombre, String apellido, String hash) {
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.telefono = null;
+        cambiarPassword(hash);
+    }
+
+    /** Abrió un enlace que solo llegó a su correo. */
+    public void verificarEmail(Instant ahora) {
+        if (emailVerificadoEn == null) {
+            emailVerificadoEn = ahora;
+        }
+    }
 
     public boolean puedeEntrar(Instant ahora) {
         return estado == Estado.ACTIVO && (bloqueadoHasta == null || !bloqueadoHasta.isAfter(ahora));
@@ -77,5 +108,7 @@ public class Usuario {
     public String nombre() { return nombre; }
     public String apellido() { return apellido; }
     public String passwordHash() { return passwordHash; }
+    public boolean emailVerificado() { return emailVerificadoEn != null; }
+    public boolean superadmin() { return superadmin; }
     public boolean activo() { return estado == Estado.ACTIVO; }
 }

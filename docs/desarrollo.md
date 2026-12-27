@@ -32,6 +32,9 @@ Todos usan la contraseña `prueba-local-2027`. Son datos ficticios (`infra/datos
 | `carla@sonrisas.test` | Recepción de Dental Sonrisas |
 | `luis@sonrisas.test` | Odontólogo en las **dos** clínicas |
 | `mario@drlopez.test` | Dueño del Consultorio Dr. López |
+| `soporte@prollajta.test` | Superadministrador: ve todas las clínicas y revisa sus pagos |
+
+También puedes crear tu propia clínica en http://localhost:3000/registro. El enlace de confirmación llega a Mailpit.
 
 ## 3. Probar
 
@@ -51,7 +54,7 @@ cd backend && ./mvnw test -Dtest=ContratoApiTest -Dcontrato.actualizar
 cd ../frontend && npm run api
 ```
 
-Todo endpoint nuevo se agrega a la lista de `AislamientoTest`, con su prueba de acceso a datos de otra clínica. Sin eso, la compilación falla.
+Todo endpoint nuevo se agrega a la lista de `AislamientoTest`, con su prueba de acceso a datos de otra clínica. Va también en la tabla rol × endpoint de `PermisosTest`. Sin eso, las pruebas fallan.
 
 ## 5. Dónde va cada cosa
 

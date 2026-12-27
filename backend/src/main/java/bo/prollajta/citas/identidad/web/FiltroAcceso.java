@@ -41,7 +41,8 @@ class FiltroAcceso extends OncePerRequestFilter {
         UUID organizacionId = jwt.hasClaim("organizacionId") ? UUID.fromString(jwt.getClaimAsString("organizacionId")) : null;
         Number version = jwt.getClaim("permisosVersion");
         UUID sesionId = UUID.fromString(jwt.getClaimAsString("sid"));
-        if (!estado.vale(usuarioId, sesionId, organizacionId, version == null ? 0 : version.intValue())) {
+        if (!estado.vale(usuarioId, sesionId, organizacionId, version == null ? 0 : version.intValue(),
+                autenticacion.getAuthorities().stream().anyMatch(a -> "ROLE_SUPERADMIN".equals(a.getAuthority())))) {
             SecurityContextHolder.clearContext();
             RespuestaError.escribir(respuesta, json, ErrorNegocio.sesionVencida());
             return;

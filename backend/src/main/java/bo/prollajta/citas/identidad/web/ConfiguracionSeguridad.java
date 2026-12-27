@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -32,6 +33,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class ConfiguracionSeguridad {
 
     @Bean
@@ -47,7 +49,9 @@ class ConfiguracionSeguridad {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/renovar", "/api/v1/auth/salir",
-                                "/api/v1/auth/recuperar", "/api/v1/auth/restablecer").permitAll()
+                                "/api/v1/auth/recuperar", "/api/v1/auth/restablecer", "/api/v1/auth/registro",
+                                "/api/v1/auth/verificar", "/api/v1/auth/invitacion", "/api/v1/auth/invitacion/aceptar",
+                                "/api/v1/catalogos/especialidades").permitAll()
                         .requestMatchers("/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                         .requestMatchers("/api/docs", "/api/docs.yaml").permitAll()
                         .anyRequest().authenticated())

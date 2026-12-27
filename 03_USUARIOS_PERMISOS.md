@@ -37,11 +37,12 @@ Un usuario puede tener **varios roles** y pertenecer a **varias organizaciones**
 usuario
   id, email (citext, único), telefono, nombre, apellido, password_hash,
   email_verificado_en, dos_factores_activo, dos_factores_secreto (cifrado),
-  ultimo_acceso_en, bloqueado_hasta, intentos_fallidos, intentos_desde, estado (ACTIVO|INACTIVO)
+  ultimo_acceso_en, bloqueado_hasta, intentos_fallidos, intentos_desde, estado (ACTIVO|INACTIVO),
+  superadmin (solo se asigna a mano en la base: infra/runbooks/superadmin.md)
 
 membresia
   id, usuario_id, organizacion_id, roles (enum[]), profesional_id (si es profesional),
-  estado (INVITADO|ACTIVO|SUSPENDIDO), permisos_version, invitado_por, creado_en
+  estado (ACTIVO|SUSPENDIDO), permisos_version, creado_en      -- quien invitó está en `invitacion`
   único (usuario_id, organizacion_id)
 
 recepcion_profesional         -- qué agendas maneja cada recepcionista
@@ -60,8 +61,12 @@ sesion_token                  -- cada refresh token de la sesión; solo su hash
 recuperacion_password
   token_hash, usuario_id, creado_en, expira_en, usado_en
 
+verificacion_email
+  token_hash, usuario_id, creado_en, expira_en, usado_en
+
 invitacion
-  id, organizacion_id, email, roles, profesional_id, token_hash, expira_en, aceptada_en
+  id, organizacion_id, email, roles, profesional_id (M2), token_hash, invitado_por, creado_en, expira_en,
+  aceptada_en, anulada_en; una abierta por email y organización
 
 otp
   id, telefono, codigo_hash, proposito (RESERVA|LOGIN_PACIENTE|VERIFICAR_TELEFONO), intentos, expira_en, usado_en
@@ -93,7 +98,9 @@ cuenta_paciente               -- opcional
 
 - **USR-11** El `ADMIN` invita por email indicando roles y, si es profesional, crea o vincula el perfil profesional. La invitación vence en 7 días y se puede reenviar.
 - Si el email ya tiene usuario, la invitación crea una nueva membresía; si no, el enlace lleva a crear contraseña.
+- Si el email tiene una cuenta **que nunca se confirmó**, no se sabe de quién es: el enlace pide una contraseña nueva y cierra las sesiones de esa cuenta. Así nadie puede registrar el correo de otra persona y esperar a que la inviten.
 - **USR-12** Límite de profesionales según el plan (ver `02_PLATAFORMA`). Recepcionistas ilimitados.
+- Las invitaciones vigentes ocupan lugar en ese límite, y se vuelve a comprobar al aceptarlas.
 - **USR-13** Suspender a un miembro revoca sus sesiones de esa organización de inmediato. No se puede suspender al último `ADMIN`. También invalida su *access token* en la siguiente petición (USR-03), sin esperar los 15 min.
 
 ## 5. Matriz de permisos

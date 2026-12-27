@@ -1,16 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
-import { useLogin } from "@/lib/api/generado";
-import { guardarToken, recordarClinica } from "@/lib/sesion";
+import { useEntrar } from "@/lib/usar-sesion";
 import { t } from "@/textos/es";
 
 const datos = z.object({
@@ -19,19 +16,8 @@ const datos = z.object({
 });
 
 export function FormularioIngresar() {
-  const router = useRouter();
-  const consultas = useQueryClient();
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(datos) });
-  const login = useLogin({
-    mutation: {
-      onSuccess: (acceso) => {
-        consultas.clear();
-        recordarClinica(null);
-        guardarToken(acceso.token);
-        router.replace("/panel");
-      },
-    },
-  });
+  const login = useEntrar("/panel");
   const ocupado = login.isPending || login.isSuccess;
 
   return (
@@ -57,9 +43,14 @@ export function FormularioIngresar() {
           {ocupado ? t.ingresar.enviando : t.ingresar.boton}
         </Boton>
       </form>
-      <Boton asChild tipo="enlace">
-        <Link href="/recuperar">{t.ingresar.olvide}</Link>
-      </Boton>
+      <div className="flex flex-wrap justify-between gap-x-4">
+        <Boton asChild tipo="enlace">
+          <Link href="/recuperar">{t.ingresar.olvide}</Link>
+        </Boton>
+        <Boton asChild tipo="enlace">
+          <Link href="/registro">{t.ingresar.crear}</Link>
+        </Boton>
+      </div>
     </>
   );
 }

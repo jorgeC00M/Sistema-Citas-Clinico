@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -176,11 +175,5 @@ class SesionTest extends PruebaIntegracion {
         Navegador intruso = entrar(crearUsuario(CLINICA_A));
         assertThat(intruso.post("/api/v1/auth/renovar", Map.of("organizacionId", CLINICA_B)).estado()).isEqualTo(200);
         assertThat(intruso.get(YO).cuerpo().get("clinicaActivaId").isNull()).isTrue();
-    }
-
-    private static <T> List<T> aLaVez(List<Callable<T>> tareas) throws Exception {
-        try (var hilos = Executors.newVirtualThreadPerTaskExecutor()) {
-            return hilos.invokeAll(tareas).stream().map(f -> f.resultNow()).toList();
-        }
     }
 }

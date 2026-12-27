@@ -1,12 +1,17 @@
 "use client";
 
-import { useSesion } from "@/lib/usar-sesion";
+import Link from "next/link";
+import { Boton } from "@/components/ui/boton";
+import { Tarjeta } from "@/components/ui/tarjeta";
+import { useSituacion } from "@/lib/api/generado";
+import { useClinicaActiva } from "@/lib/usar-sesion";
 import { t } from "@/textos/es";
 
 export default function Panel() {
-  const { yo } = useSesion();
-  const clinica = yo?.clinicas.find((c) => c.id === yo.clinicaActivaId);
+  const { yo, clinica, puede } = useClinicaActiva();
+  const situacion = useSituacion();
   if (!yo || !clinica) return null;
+  const faltanDatos = situacion.data?.datosCompletos === false && puede("configuracion.organizacion");
   return (
     <>
       <div>
@@ -15,10 +20,17 @@ export default function Panel() {
         </h1>
         <p className="text-tenue">{clinica.roles.map((r) => t.roles[r]).join(" y ")}</p>
       </div>
-      <section className="border-borde rounded-xl border bg-white p-6">
-        <h2 className="font-semibold">{t.panel.vacioTitulo}</h2>
-        <p className="text-tenue mt-1">{t.panel.vacio}</p>
-      </section>
+      {faltanDatos && (
+        <Tarjeta titulo={t.avisos.faltanDatos}>
+          <p className="text-tenue">{t.avisos.faltanDatosAyuda}</p>
+          <Boton asChild>
+            <Link href="/panel/bienvenida">{t.avisos.completar}</Link>
+          </Boton>
+        </Tarjeta>
+      )}
+      <Tarjeta titulo={t.panel.vacioTitulo}>
+        <p className="text-tenue">{t.panel.vacio}</p>
+      </Tarjeta>
     </>
   );
 }

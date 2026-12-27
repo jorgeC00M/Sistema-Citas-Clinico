@@ -30,6 +30,39 @@ export interface AccesoEmitido {
   token: string;
 }
 
+export interface Aceptacion {
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @nullable
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  apellido?: string | null;
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @nullable
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  nombre?: string | null;
+  /**
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  password?: string | null;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     */
+  token: string;
+}
+
+export interface CambioPlan {
+  /** @minLength 1 */
+  plan: string;
+}
+
 export type ClinicaRolesItem = typeof ClinicaRolesItem[keyof typeof ClinicaRolesItem];
 
 
@@ -59,8 +92,531 @@ export interface Credenciales {
   password: string;
 }
 
+export type DatosClinicaModulosItem = typeof DatosClinicaModulosItem[keyof typeof DatosClinicaModulosItem];
+
+
+export const DatosClinicaModulosItem = {
+  ODONTOGRAMA: 'ODONTOGRAMA',
+} as const;
+
+export type DatosClinicaPerfil = typeof DatosClinicaPerfil[keyof typeof DatosClinicaPerfil];
+
+
+export const DatosClinicaPerfil = {
+  MEDICO: 'MEDICO',
+  ODONTOLOGICO: 'ODONTOLOGICO',
+  MIXTO: 'MIXTO',
+  OTRO: 'OTRO',
+} as const;
+
+export type DatosClinicaTipo = typeof DatosClinicaTipo[keyof typeof DatosClinicaTipo];
+
+
+export const DatosClinicaTipo = {
+  CONSULTORIO: 'CONSULTORIO',
+  CLINICA: 'CLINICA',
+} as const;
+
+export interface DatosClinica {
+  /** @nullable */
+  ciudad?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  especialidad?: string | null;
+  modulos: DatosClinicaModulosItem[];
+  /** @nullable */
+  nit?: string | null;
+  nombre: string;
+  perfil: DatosClinicaPerfil;
+  /** @nullable */
+  razonSocial?: string | null;
+  slug: string;
+  /** @nullable */
+  slugEditableDesde?: string | null;
+  /** @nullable */
+  telefono?: string | null;
+  tieneLogo: boolean;
+  tipo: DatosClinicaTipo;
+  version: number;
+}
+
+export type DetalleRolesItem = typeof DetalleRolesItem[keyof typeof DetalleRolesItem];
+
+
+export const DetalleRolesItem = {
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCION: 'RECEPCION',
+} as const;
+
+export interface Detalle {
+  clinica: string;
+  email: string;
+  roles: DetalleRolesItem[];
+  tieneCuenta: boolean;
+}
+
+export type DetalleClinicaEstado = typeof DetalleClinicaEstado[keyof typeof DetalleClinicaEstado];
+
+
+export const DetalleClinicaEstado = {
+  ACTIVA: 'ACTIVA',
+  SUSPENDIDA: 'SUSPENDIDA',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export type PagoVistaEstado = typeof PagoVistaEstado[keyof typeof PagoVistaEstado];
+
+
+export const PagoVistaEstado = {
+  PENDIENTE: 'PENDIENTE',
+  CONFIRMADO: 'CONFIRMADO',
+  RECHAZADO: 'RECHAZADO',
+} as const;
+
+export type PagoVistaMetodo = typeof PagoVistaMetodo[keyof typeof PagoVistaMetodo];
+
+
+export const PagoVistaMetodo = {
+  QR: 'QR',
+  TRANSFERENCIA: 'TRANSFERENCIA',
+} as const;
+
+export type PagoVistaPeriodo = typeof PagoVistaPeriodo[keyof typeof PagoVistaPeriodo];
+
+
+export const PagoVistaPeriodo = {
+  MENSUAL: 'MENSUAL',
+  ANUAL: 'ANUAL',
+} as const;
+
+export interface PagoVista {
+  creadoEn: string;
+  estado: PagoVistaEstado;
+  id: string;
+  metodo: PagoVistaMetodo;
+  montoCentavos: number;
+  /** @nullable */
+  motivoRechazo?: string | null;
+  periodo: PagoVistaPeriodo;
+  plan: string;
+  /** @nullable */
+  referencia?: string | null;
+}
+
+export type SuscripcionVistaEstado = typeof SuscripcionVistaEstado[keyof typeof SuscripcionVistaEstado];
+
+
+export const SuscripcionVistaEstado = {
+  EN_PRUEBA: 'EN_PRUEBA',
+  VIGENTE: 'VIGENTE',
+  EN_GRACIA: 'EN_GRACIA',
+  GRATIS: 'GRATIS',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+/**
+ * @nullable
+ */
+export type SuscripcionVistaPeriodo = typeof SuscripcionVistaPeriodo[keyof typeof SuscripcionVistaPeriodo] | null;
+
+
+export const SuscripcionVistaPeriodo = {
+  MENSUAL: 'MENSUAL',
+  ANUAL: 'ANUAL',
+} as const;
+
+export interface SuscripcionVista {
+  estado: SuscripcionVistaEstado;
+  /** @nullable */
+  fin?: string | null;
+  /** @nullable */
+  graciaHasta?: string | null;
+  /** @nullable */
+  periodo?: SuscripcionVistaPeriodo;
+  plan: string;
+}
+
+export interface Uso {
+  citasCreadas: number;
+  whatsappEnviados: number;
+}
+
+export interface DetalleClinica {
+  /** @nullable */
+  ciudad?: string | null;
+  creadoEn: string;
+  /** @nullable */
+  email?: string | null;
+  estado: DetalleClinicaEstado;
+  id: string;
+  /** @nullable */
+  motivoSuspension?: string | null;
+  nombre: string;
+  pagos: PagoVista[];
+  slug: string;
+  suscripcion: SuscripcionVista;
+  /** @nullable */
+  telefono?: string | null;
+  uso: Uso;
+}
+
+export interface Direccion {
+  /**
+     * @minLength 3
+     * @maxLength 60
+     * @pattern [a-z0-9]+(-[a-z0-9]+)*
+     */
+  slug: string;
+}
+
+export type EdicionClinicaModulosItem = typeof EdicionClinicaModulosItem[keyof typeof EdicionClinicaModulosItem];
+
+
+export const EdicionClinicaModulosItem = {
+  ODONTOGRAMA: 'ODONTOGRAMA',
+} as const;
+
+export type EdicionClinicaPerfil = typeof EdicionClinicaPerfil[keyof typeof EdicionClinicaPerfil];
+
+
+export const EdicionClinicaPerfil = {
+  MEDICO: 'MEDICO',
+  ODONTOLOGICO: 'ODONTOLOGICO',
+  MIXTO: 'MIXTO',
+  OTRO: 'OTRO',
+} as const;
+
+export type EdicionClinicaTipo = typeof EdicionClinicaTipo[keyof typeof EdicionClinicaTipo];
+
+
+export const EdicionClinicaTipo = {
+  CONSULTORIO: 'CONSULTORIO',
+  CLINICA: 'CLINICA',
+} as const;
+
+export interface EdicionClinica {
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  ciudad: string;
+  /**
+     * @minLength 0
+     * @maxLength 254
+     */
+  email: string;
+  /** @minLength 1 */
+  especialidad: string;
+  modulos: EdicionClinicaModulosItem[];
+  /**
+     * @nullable
+     * @pattern \s*[0-9]{0,15}\s*
+     */
+  nit?: string | null;
+  /**
+     * @minLength 0
+     * @maxLength 80
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  nombre: string;
+  perfil: EdicionClinicaPerfil;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     * @nullable
+     */
+  razonSocial?: string | null;
+  /**
+     * @minLength 0
+     * @maxLength 30
+     */
+  telefono: string;
+  tipo: EdicionClinicaTipo;
+  version: number;
+}
+
+export type EdicionReglasAccionBloqueo = typeof EdicionReglasAccionBloqueo[keyof typeof EdicionReglasAccionBloqueo];
+
+
+export const EdicionReglasAccionBloqueo = {
+  EXIGIR_ADELANTO: 'EXIGIR_ADELANTO',
+  BLOQUEAR_ONLINE: 'BLOQUEAR_ONLINE',
+} as const;
+
+export type EdicionReglasFormatoHora = typeof EdicionReglasFormatoHora[keyof typeof EdicionReglasFormatoHora];
+
+
+export const EdicionReglasFormatoHora = {
+  H24: 'H24',
+  H12: 'H12',
+} as const;
+
+export type EdicionReglasIntervaloSlotsMin = typeof EdicionReglasIntervaloSlotsMin[keyof typeof EdicionReglasIntervaloSlotsMin];
+
+
+export const EdicionReglasIntervaloSlotsMin = {
+  NUMBER_5: '5',
+  NUMBER_10: '10',
+  NUMBER_15: '15',
+  NUMBER_20: '20',
+  NUMBER_30: '30',
+  NUMBER_60: '60',
+} as const;
+
+export interface EdicionReglas {
+  accionBloqueo: EdicionReglasAccionBloqueo;
+  /**
+     * @minimum 1
+     * @maximum 365
+     */
+  anticipacionMaximaDias: number;
+  /**
+     * @minimum 0
+     * @maximum 20160
+     */
+  anticipacionMinimaMin: number;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  bloqueoTrasInasistencias: number;
+  /**
+     * @minimum 0
+     * @maximum 168
+     */
+  cancelacionMinimaHoras: number;
+  formatoHora: EdicionReglasFormatoHora;
+  intervaloSlotsMin: EdicionReglasIntervaloSlotsMin;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  maxReprogramaciones: number;
+  requiereAprobacion: boolean;
+  reservaOnlineActiva: boolean;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  respuestaMinimaAntesHoras: number;
+  /**
+     * @minimum 1
+     * @maximum 72
+     */
+  respuestaSolicitudHoras: number;
+  version: number;
+}
+
 export interface Eleccion {
   organizacionId: string;
+}
+
+export interface Enlace {
+  /**
+     * @minLength 0
+     * @maxLength 100
+     */
+  token: string;
+}
+
+export type InvitacionVistaRolesItem = typeof InvitacionVistaRolesItem[keyof typeof InvitacionVistaRolesItem];
+
+
+export const InvitacionVistaRolesItem = {
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCION: 'RECEPCION',
+} as const;
+
+export interface InvitacionVista {
+  email: string;
+  expiraEn: string;
+  id: string;
+  roles: InvitacionVistaRolesItem[];
+  vencida: boolean;
+}
+
+export type MiembroVistaEstado = typeof MiembroVistaEstado[keyof typeof MiembroVistaEstado];
+
+
+export const MiembroVistaEstado = {
+  INVITADO: 'INVITADO',
+  ACTIVO: 'ACTIVO',
+  SUSPENDIDO: 'SUSPENDIDO',
+} as const;
+
+export type MiembroVistaRolesItem = typeof MiembroVistaRolesItem[keyof typeof MiembroVistaRolesItem];
+
+
+export const MiembroVistaRolesItem = {
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCION: 'RECEPCION',
+} as const;
+
+export interface MiembroVista {
+  email: string;
+  estado: MiembroVistaEstado;
+  id: string;
+  nombre: string;
+  roles: MiembroVistaRolesItem[];
+  soyYo: boolean;
+}
+
+export interface EquipoVista {
+  invitaciones: InvitacionVista[];
+  miembros: MiembroVista[];
+}
+
+export interface Especialidad {
+  codigo: string;
+  nombre: string;
+}
+
+export interface Extension {
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  dias: number;
+}
+
+export type FilaEstado = typeof FilaEstado[keyof typeof FilaEstado];
+
+
+export const FilaEstado = {
+  ACTIVA: 'ACTIVA',
+  SUSPENDIDA: 'SUSPENDIDA',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export type FilaEstadoSuscripcion = typeof FilaEstadoSuscripcion[keyof typeof FilaEstadoSuscripcion];
+
+
+export const FilaEstadoSuscripcion = {
+  EN_PRUEBA: 'EN_PRUEBA',
+  VIGENTE: 'VIGENTE',
+  EN_GRACIA: 'EN_GRACIA',
+  GRATIS: 'GRATIS',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export interface Fila {
+  /** @nullable */
+  ciudad?: string | null;
+  creadoEn: string;
+  estado: FilaEstado;
+  estadoSuscripcion: FilaEstadoSuscripcion;
+  /** @nullable */
+  fin?: string | null;
+  id: string;
+  nombre: string;
+  pagoEnRevision: boolean;
+  plan: string;
+  slug: string;
+}
+
+export interface Hecho {
+  accion: string;
+  creadoEn: string;
+  id: string;
+  /** @nullable */
+  quien?: string | null;
+}
+
+export type InvitacionNuevaRolesItem = typeof InvitacionNuevaRolesItem[keyof typeof InvitacionNuevaRolesItem];
+
+
+export const InvitacionNuevaRolesItem = {
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCION: 'RECEPCION',
+} as const;
+
+export interface InvitacionNueva {
+  /**
+     * @minLength 0
+     * @maxLength 254
+     */
+  email: string;
+  /** @minItems 1 */
+  roles: InvitacionNuevaRolesItem[];
+}
+
+export interface PlanVista {
+  codigo: string;
+  /** @nullable */
+  maxCitasMes?: number | null;
+  /** @nullable */
+  maxProfesionales?: number | null;
+  /** @nullable */
+  maxSedes?: number | null;
+  /** @nullable */
+  maxWhatsappMes?: number | null;
+  nombre: string;
+  /** @nullable */
+  precioAnualCentavos?: number | null;
+  precioMensualCentavos: number;
+}
+
+export interface MiSuscripcion {
+  instrucciones: string;
+  pagos: PagoVista[];
+  planes: PlanVista[];
+  suscripcion: SuscripcionVista;
+  uso: Uso;
+}
+
+export interface Motivo {
+  /**
+     * @minLength 0
+     * @maxLength 300
+     */
+  motivo: string;
+}
+
+export interface PaginaAuditoria {
+  datos: Hecho[];
+  /** @nullable */
+  siguienteCursor?: string | null;
+}
+
+export interface PaginaClinicas {
+  datos: Fila[];
+  /** @nullable */
+  siguienteCursor?: string | null;
+}
+
+export type PagoNuevoMetodo = typeof PagoNuevoMetodo[keyof typeof PagoNuevoMetodo];
+
+
+export const PagoNuevoMetodo = {
+  QR: 'QR',
+  TRANSFERENCIA: 'TRANSFERENCIA',
+} as const;
+
+export type PagoNuevoPeriodo = typeof PagoNuevoPeriodo[keyof typeof PagoNuevoPeriodo];
+
+
+export const PagoNuevoPeriodo = {
+  MENSUAL: 'MENSUAL',
+  ANUAL: 'ANUAL',
+} as const;
+
+export interface PagoNuevo {
+  metodo: PagoNuevoMetodo;
+  periodo: PagoNuevoPeriodo;
+  /** @minLength 1 */
+  plan: string;
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @nullable
+     */
+  referencia?: string | null;
 }
 
 export interface PasswordNueva {
@@ -76,9 +632,145 @@ export interface PasswordNueva {
   token: string;
 }
 
+export type RegistroTipo = typeof RegistroTipo[keyof typeof RegistroTipo];
+
+
+export const RegistroTipo = {
+  CONSULTORIO: 'CONSULTORIO',
+  CLINICA: 'CLINICA',
+} as const;
+
+export interface Registro {
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  apellido: string;
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  ciudad: string;
+  /**
+     * @minLength 0
+     * @maxLength 80
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  clinica: string;
+  /**
+     * @minLength 0
+     * @maxLength 254
+     */
+  email: string;
+  /** @minLength 1 */
+  especialidad: string;
+  /**
+     * @minLength 0
+     * @maxLength 60
+     * @pattern [^\p{Cntrl}<>]*
+     */
+  nombre: string;
+  /**
+     * @minLength 0
+     * @maxLength 128
+     */
+  password: string;
+  /**
+     * @minLength 0
+     * @maxLength 30
+     */
+  telefono: string;
+  tipo: RegistroTipo;
+}
+
+export type ReglasAccionBloqueo = typeof ReglasAccionBloqueo[keyof typeof ReglasAccionBloqueo];
+
+
+export const ReglasAccionBloqueo = {
+  EXIGIR_ADELANTO: 'EXIGIR_ADELANTO',
+  BLOQUEAR_ONLINE: 'BLOQUEAR_ONLINE',
+} as const;
+
+export type ReglasFormatoHora = typeof ReglasFormatoHora[keyof typeof ReglasFormatoHora];
+
+
+export const ReglasFormatoHora = {
+  H24: 'H24',
+  H12: 'H12',
+} as const;
+
+export interface Reglas {
+  accionBloqueo: ReglasAccionBloqueo;
+  anticipacionMaximaDias: number;
+  anticipacionMinimaMin: number;
+  bloqueoTrasInasistencias: number;
+  cancelacionMinimaHoras: number;
+  formatoHora: ReglasFormatoHora;
+  intervaloSlotsMin: number;
+  maxReprogramaciones: number;
+  requiereAprobacion: boolean;
+  reservaOnlineActiva: boolean;
+  respuestaMinimaAntesHoras: number;
+  respuestaSolicitudHoras: number;
+  version: number;
+}
+
 export interface Renovacion {
   /** @nullable */
   organizacionId?: string | null;
+}
+
+export type RolesNuevosRolesItem = typeof RolesNuevosRolesItem[keyof typeof RolesNuevosRolesItem];
+
+
+export const RolesNuevosRolesItem = {
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCION: 'RECEPCION',
+} as const;
+
+export interface RolesNuevos {
+  /** @minItems 1 */
+  roles: RolesNuevosRolesItem[];
+}
+
+export type SituacionClinicaEstado = typeof SituacionClinicaEstado[keyof typeof SituacionClinicaEstado];
+
+
+export const SituacionClinicaEstado = {
+  ACTIVA: 'ACTIVA',
+  SUSPENDIDA: 'SUSPENDIDA',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export type SituacionClinicaModulosItem = typeof SituacionClinicaModulosItem[keyof typeof SituacionClinicaModulosItem];
+
+
+export const SituacionClinicaModulosItem = {
+  ODONTOGRAMA: 'ODONTOGRAMA',
+} as const;
+
+export type SituacionClinicaSuscripcion = typeof SituacionClinicaSuscripcion[keyof typeof SituacionClinicaSuscripcion];
+
+
+export const SituacionClinicaSuscripcion = {
+  EN_PRUEBA: 'EN_PRUEBA',
+  VIGENTE: 'VIGENTE',
+  EN_GRACIA: 'EN_GRACIA',
+  GRATIS: 'GRATIS',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export interface SituacionClinica {
+  datosCompletos: boolean;
+  estado: SituacionClinicaEstado;
+  funciones: string[];
+  modulos: SituacionClinicaModulosItem[];
+  suscripcion: SituacionClinicaSuscripcion;
+  /** @nullable */
+  vence?: string | null;
 }
 
 export interface Solicitud {
@@ -95,9 +787,44 @@ export interface Yo {
   clinicaActivaId?: string | null;
   clinicas: Clinica[];
   email: string;
+  emailVerificado: boolean;
   id: string;
   nombre: string;
+  permisos: string[];
+  superadmin: boolean;
 }
+
+export type VerAuditoriaParams = {
+  cursor?: string;
+};
+
+export type CambiarLogoBody = {
+  archivo: Blob | File;
+};
+
+export type ListarClinicasParams = {
+  texto?: string;
+  estado?: ListarClinicasEstado;
+  plan?: string;
+  ciudad?: string;
+  especialidad?: string;
+  conPago?: boolean;
+  cursor?: string;
+};
+
+export type ListarClinicasEstado = typeof ListarClinicasEstado[keyof typeof ListarClinicasEstado];
+
+
+export const ListarClinicasEstado = {
+  ACTIVA: 'ACTIVA',
+  SUSPENDIDA: 'SUSPENDIDA',
+  CANCELADA: 'CANCELADA',
+} as const;
+
+export type RegistrarPagoBody = {
+  archivo: Blob | File;
+  datos: PagoNuevo;
+};
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -137,6 +864,244 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getVerAuditoriaUrl = (params?: VerAuditoriaParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/auditoria?${stringifiedParams}` : `/api/v1/auditoria`
+}
+
+export const verAuditoria = async (params?: VerAuditoriaParams, options?: Parameters<typeof pedir>[1]): Promise<PaginaAuditoria> => {
+
+  return pedir<PaginaAuditoria>(getVerAuditoriaUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerAuditoriaQueryKey = (params?: VerAuditoriaParams,) => {
+    const queryKey = [
+    `/api/v1/auditoria`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof verAuditoria>>, ErrorType<unknown>>;
+    }
+
+
+export const getVerAuditoriaQueryOptions = <TData = Awaited<ReturnType<typeof verAuditoria>>, TError = ErrorType<unknown>>(params?: VerAuditoriaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerAuditoriaQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verAuditoria>>> = ({ signal }) => verAuditoria(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> }
+}
+
+export type VerAuditoriaQueryResult = NonNullable<Awaited<ReturnType<typeof verAuditoria>>>
+export type VerAuditoriaQueryError = ErrorType<unknown>
+
+
+export function useVerAuditoria<TData = Awaited<ReturnType<typeof verAuditoria>>, TError = ErrorType<unknown>>(
+ params: undefined |  VerAuditoriaParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verAuditoria>>,
+          TError,
+          Awaited<ReturnType<typeof verAuditoria>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> }
+export function useVerAuditoria<TData = Awaited<ReturnType<typeof verAuditoria>>, TError = ErrorType<unknown>>(
+ params?: VerAuditoriaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verAuditoria>>,
+          TError,
+          Awaited<ReturnType<typeof verAuditoria>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> }
+export function useVerAuditoria<TData = Awaited<ReturnType<typeof verAuditoria>>, TError = ErrorType<unknown>>(
+ params?: VerAuditoriaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> }
+export function useVerAuditoria<TData = Awaited<ReturnType<typeof verAuditoria>>, TError = ErrorType<unknown>>(
+ params?: VerAuditoriaParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verAuditoria>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> } {
+
+  const queryOptions = getVerAuditoriaQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verAuditoria>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerInvitacionUrl = () => {
+
+
+
+
+  return `/api/v1/auth/invitacion`
+}
+
+export const verInvitacion = async (enlace: Enlace, options?: Parameters<typeof pedir>[1]): Promise<Detalle> => {
+
+  return pedir<Detalle>(getVerInvitacionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(enlace)
+  }
+);}
+
+
+
+
+
+export const getVerInvitacionMutationKey = () => ['verInvitacion'] as const;
+
+export const getVerInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getVerInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verInvitacion>>, VerInvitacionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verInvitacion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof verInvitacion>>>
+    export type VerInvitacionMutationBody = Enlace
+    export type VerInvitacionMutationError = ErrorType<unknown>
+    export type VerInvitacionMutationVariables = {data: Enlace}
+
+    export const useVerInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verInvitacion>>, TError,VerInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verInvitacion>>,
+        TError,
+        VerInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerInvitacionMutationOptions(options), queryClient);
+    }
+
+export const getAceptarInvitacionUrl = () => {
+
+
+
+
+  return `/api/v1/auth/invitacion/aceptar`
+}
+
+export const aceptarInvitacion = async (aceptacion: Aceptacion, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getAceptarInvitacionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aceptacion)
+  }
+);}
+
+
+
+
+
+export const getAceptarInvitacionMutationKey = () => ['aceptarInvitacion'] as const;
+
+export const getAceptarInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getAceptarInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aceptarInvitacion>>, AceptarInvitacionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  aceptarInvitacion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AceptarInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof aceptarInvitacion>>>
+    export type AceptarInvitacionMutationBody = Aceptacion
+    export type AceptarInvitacionMutationError = ErrorType<unknown>
+    export type AceptarInvitacionMutationVariables = {data: Aceptacion}
+
+    export const useAceptarInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aceptarInvitacion>>, TError,AceptarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof aceptarInvitacion>>,
+        TError,
+        AceptarInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAceptarInvitacionMutationOptions(options), queryClient);
+    }
 
 export const getLoginUrl = () => {
 
@@ -342,6 +1307,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getRecuperarMutationOptions(options), queryClient);
     }
 
+export const getRegistrarUrl = () => {
+
+
+
+
+  return `/api/v1/auth/registro`
+}
+
+export const registrar = async (registro: Registro, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getRegistrarUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(registro)
+  }
+);}
+
+
+
+
+
+export const getRegistrarMutationKey = () => ['registrar'] as const;
+
+export const getRegistrarMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrar>>, TError,RegistrarMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof registrar>>, TError,RegistrarMutationVariables, TContext> => {
+
+const mutationKey = getRegistrarMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registrar>>, RegistrarMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registrar(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegistrarMutationResult = NonNullable<Awaited<ReturnType<typeof registrar>>>
+    export type RegistrarMutationBody = Registro
+    export type RegistrarMutationError = ErrorType<unknown>
+    export type RegistrarMutationVariables = {data: Registro}
+
+    export const useRegistrar = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrar>>, TError,RegistrarMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registrar>>,
+        TError,
+        RegistrarMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegistrarMutationOptions(options), queryClient);
+    }
+
 export const getRenovarUrl = () => {
 
 
@@ -544,6 +1577,2369 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSalirMutationOptions(options), queryClient);
+    }
+
+export const getVerificarEmailUrl = () => {
+
+
+
+
+  return `/api/v1/auth/verificar`
+}
+
+export const verificarEmail = async (enlace: Enlace, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getVerificarEmailUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(enlace)
+  }
+);}
+
+
+
+
+
+export const getVerificarEmailMutationKey = () => ['verificarEmail'] as const;
+
+export const getVerificarEmailMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verificarEmail>>, TError,VerificarEmailMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof verificarEmail>>, TError,VerificarEmailMutationVariables, TContext> => {
+
+const mutationKey = getVerificarEmailMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verificarEmail>>, VerificarEmailMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verificarEmail(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerificarEmailMutationResult = NonNullable<Awaited<ReturnType<typeof verificarEmail>>>
+    export type VerificarEmailMutationBody = Enlace
+    export type VerificarEmailMutationError = ErrorType<unknown>
+    export type VerificarEmailMutationVariables = {data: Enlace}
+
+    export const useVerificarEmail = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verificarEmail>>, TError,VerificarEmailMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verificarEmail>>,
+        TError,
+        VerificarEmailMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerificarEmailMutationOptions(options), queryClient);
+    }
+
+export const getReenviarVerificacionUrl = () => {
+
+
+
+
+  return `/api/v1/auth/verificar/reenviar`
+}
+
+export const reenviarVerificacion = async ( options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getReenviarVerificacionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReenviarVerificacionMutationKey = () => ['reenviarVerificacion'] as const;
+
+export const getReenviarVerificacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reenviarVerificacion>>, TError,void, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof reenviarVerificacion>>, TError,void, TContext> => {
+
+const mutationKey = getReenviarVerificacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reenviarVerificacion>>, void> = () => {
+
+
+          return  reenviarVerificacion(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReenviarVerificacionMutationResult = NonNullable<Awaited<ReturnType<typeof reenviarVerificacion>>>
+
+    export type ReenviarVerificacionMutationError = ErrorType<unknown>
+
+
+    export const useReenviarVerificacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reenviarVerificacion>>, TError,void, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reenviarVerificacion>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getReenviarVerificacionMutationOptions(options), queryClient);
+    }
+
+export const getEspecialidadesUrl = () => {
+
+
+
+
+  return `/api/v1/catalogos/especialidades`
+}
+
+export const especialidades = async ( options?: Parameters<typeof pedir>[1]): Promise<Especialidad[]> => {
+
+  return pedir<Especialidad[]>(getEspecialidadesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getEspecialidadesQueryKey = () => {
+    const queryKey = [
+    `/api/v1/catalogos/especialidades`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof especialidades>>, ErrorType<unknown>>;
+    }
+
+
+export const getEspecialidadesQueryOptions = <TData = Awaited<ReturnType<typeof especialidades>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEspecialidadesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof especialidades>>> = ({ signal }) => especialidades({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> }
+}
+
+export type EspecialidadesQueryResult = NonNullable<Awaited<ReturnType<typeof especialidades>>>
+export type EspecialidadesQueryError = ErrorType<unknown>
+
+
+export function useEspecialidades<TData = Awaited<ReturnType<typeof especialidades>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof especialidades>>,
+          TError,
+          Awaited<ReturnType<typeof especialidades>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> }
+export function useEspecialidades<TData = Awaited<ReturnType<typeof especialidades>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof especialidades>>,
+          TError,
+          Awaited<ReturnType<typeof especialidades>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> }
+export function useEspecialidades<TData = Awaited<ReturnType<typeof especialidades>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> }
+export function useEspecialidades<TData = Awaited<ReturnType<typeof especialidades>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof especialidades>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> } {
+
+  const queryOptions = getEspecialidadesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof especialidades>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerEquipoUrl = () => {
+
+
+
+
+  return `/api/v1/equipo`
+}
+
+export const verEquipo = async ( options?: Parameters<typeof pedir>[1]): Promise<EquipoVista> => {
+
+  return pedir<EquipoVista>(getVerEquipoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerEquipoQueryKey = () => {
+    const queryKey = [
+    `/api/v1/equipo`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof verEquipo>>, ErrorType<unknown>>;
+    }
+
+
+export const getVerEquipoQueryOptions = <TData = Awaited<ReturnType<typeof verEquipo>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerEquipoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verEquipo>>> = ({ signal }) => verEquipo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> }
+}
+
+export type VerEquipoQueryResult = NonNullable<Awaited<ReturnType<typeof verEquipo>>>
+export type VerEquipoQueryError = ErrorType<unknown>
+
+
+export function useVerEquipo<TData = Awaited<ReturnType<typeof verEquipo>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verEquipo>>,
+          TError,
+          Awaited<ReturnType<typeof verEquipo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> }
+export function useVerEquipo<TData = Awaited<ReturnType<typeof verEquipo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verEquipo>>,
+          TError,
+          Awaited<ReturnType<typeof verEquipo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> }
+export function useVerEquipo<TData = Awaited<ReturnType<typeof verEquipo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> }
+export function useVerEquipo<TData = Awaited<ReturnType<typeof verEquipo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verEquipo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> } {
+
+  const queryOptions = getVerEquipoQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verEquipo>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getInvitarUrl = () => {
+
+
+
+
+  return `/api/v1/equipo/invitaciones`
+}
+
+export const invitar = async (invitacionNueva: InvitacionNueva, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getInvitarUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(invitacionNueva)
+  }
+);}
+
+
+
+
+
+export const getInvitarMutationKey = () => ['invitar'] as const;
+
+export const getInvitarMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitar>>, TError,InvitarMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof invitar>>, TError,InvitarMutationVariables, TContext> => {
+
+const mutationKey = getInvitarMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitar>>, InvitarMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  invitar(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvitarMutationResult = NonNullable<Awaited<ReturnType<typeof invitar>>>
+    export type InvitarMutationBody = InvitacionNueva
+    export type InvitarMutationError = ErrorType<unknown>
+    export type InvitarMutationVariables = {data: InvitacionNueva}
+
+    export const useInvitar = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitar>>, TError,InvitarMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof invitar>>,
+        TError,
+        InvitarMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInvitarMutationOptions(options), queryClient);
+    }
+
+export const getAnularInvitacionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/equipo/invitaciones/${id}`
+}
+
+export const anularInvitacion = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getAnularInvitacionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getAnularInvitacionMutationKey = () => ['anularInvitacion'] as const;
+
+export const getAnularInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof anularInvitacion>>, TError,AnularInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof anularInvitacion>>, TError,AnularInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getAnularInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof anularInvitacion>>, AnularInvitacionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  anularInvitacion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnularInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof anularInvitacion>>>
+
+    export type AnularInvitacionMutationError = ErrorType<unknown>
+    export type AnularInvitacionMutationVariables = {id: string}
+
+    export const useAnularInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof anularInvitacion>>, TError,AnularInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof anularInvitacion>>,
+        TError,
+        AnularInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnularInvitacionMutationOptions(options), queryClient);
+    }
+
+export const getReenviarInvitacionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/equipo/invitaciones/${id}/reenviar`
+}
+
+export const reenviarInvitacion = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getReenviarInvitacionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReenviarInvitacionMutationKey = () => ['reenviarInvitacion'] as const;
+
+export const getReenviarInvitacionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reenviarInvitacion>>, TError,ReenviarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof reenviarInvitacion>>, TError,ReenviarInvitacionMutationVariables, TContext> => {
+
+const mutationKey = getReenviarInvitacionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reenviarInvitacion>>, ReenviarInvitacionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  reenviarInvitacion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReenviarInvitacionMutationResult = NonNullable<Awaited<ReturnType<typeof reenviarInvitacion>>>
+
+    export type ReenviarInvitacionMutationError = ErrorType<unknown>
+    export type ReenviarInvitacionMutationVariables = {id: string}
+
+    export const useReenviarInvitacion = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reenviarInvitacion>>, TError,ReenviarInvitacionMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reenviarInvitacion>>,
+        TError,
+        ReenviarInvitacionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReenviarInvitacionMutationOptions(options), queryClient);
+    }
+
+export const getReactivarMiembroUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/equipo/miembros/${id}/reactivar`
+}
+
+export const reactivarMiembro = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getReactivarMiembroUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReactivarMiembroMutationKey = () => ['reactivarMiembro'] as const;
+
+export const getReactivarMiembroMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivarMiembro>>, TError,ReactivarMiembroMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof reactivarMiembro>>, TError,ReactivarMiembroMutationVariables, TContext> => {
+
+const mutationKey = getReactivarMiembroMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reactivarMiembro>>, ReactivarMiembroMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  reactivarMiembro(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReactivarMiembroMutationResult = NonNullable<Awaited<ReturnType<typeof reactivarMiembro>>>
+
+    export type ReactivarMiembroMutationError = ErrorType<unknown>
+    export type ReactivarMiembroMutationVariables = {id: string}
+
+    export const useReactivarMiembro = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivarMiembro>>, TError,ReactivarMiembroMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reactivarMiembro>>,
+        TError,
+        ReactivarMiembroMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReactivarMiembroMutationOptions(options), queryClient);
+    }
+
+export const getCambiarRolesUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/equipo/miembros/${id}/roles`
+}
+
+export const cambiarRoles = async (id: string,
+    rolesNuevos: RolesNuevos, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getCambiarRolesUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rolesNuevos)
+  }
+);}
+
+
+
+
+
+export const getCambiarRolesMutationKey = () => ['cambiarRoles'] as const;
+
+export const getCambiarRolesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarRoles>>, TError,CambiarRolesMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarRoles>>, TError,CambiarRolesMutationVariables, TContext> => {
+
+const mutationKey = getCambiarRolesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarRoles>>, CambiarRolesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  cambiarRoles(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarRolesMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarRoles>>>
+    export type CambiarRolesMutationBody = RolesNuevos
+    export type CambiarRolesMutationError = ErrorType<unknown>
+    export type CambiarRolesMutationVariables = {id: string;data: RolesNuevos}
+
+    export const useCambiarRoles = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarRoles>>, TError,CambiarRolesMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarRoles>>,
+        TError,
+        CambiarRolesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarRolesMutationOptions(options), queryClient);
+    }
+
+export const getSuspenderMiembroUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/equipo/miembros/${id}/suspender`
+}
+
+export const suspenderMiembro = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getSuspenderMiembroUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSuspenderMiembroMutationKey = () => ['suspenderMiembro'] as const;
+
+export const getSuspenderMiembroMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspenderMiembro>>, TError,SuspenderMiembroMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof suspenderMiembro>>, TError,SuspenderMiembroMutationVariables, TContext> => {
+
+const mutationKey = getSuspenderMiembroMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suspenderMiembro>>, SuspenderMiembroMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  suspenderMiembro(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuspenderMiembroMutationResult = NonNullable<Awaited<ReturnType<typeof suspenderMiembro>>>
+
+    export type SuspenderMiembroMutationError = ErrorType<unknown>
+    export type SuspenderMiembroMutationVariables = {id: string}
+
+    export const useSuspenderMiembro = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspenderMiembro>>, TError,SuspenderMiembroMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suspenderMiembro>>,
+        TError,
+        SuspenderMiembroMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuspenderMiembroMutationOptions(options), queryClient);
+    }
+
+export const getDatosUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion`
+}
+
+export const datos = async ( options?: Parameters<typeof pedir>[1]): Promise<DatosClinica> => {
+
+  return pedir<DatosClinica>(getDatosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDatosQueryKey = () => {
+    const queryKey = [
+    `/api/v1/organizacion`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof datos>>, ErrorType<unknown>>;
+    }
+
+
+export const getDatosQueryOptions = <TData = Awaited<ReturnType<typeof datos>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDatosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof datos>>> = ({ signal }) => datos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> }
+}
+
+export type DatosQueryResult = NonNullable<Awaited<ReturnType<typeof datos>>>
+export type DatosQueryError = ErrorType<unknown>
+
+
+export function useDatos<TData = Awaited<ReturnType<typeof datos>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof datos>>,
+          TError,
+          Awaited<ReturnType<typeof datos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> }
+export function useDatos<TData = Awaited<ReturnType<typeof datos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof datos>>,
+          TError,
+          Awaited<ReturnType<typeof datos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> }
+export function useDatos<TData = Awaited<ReturnType<typeof datos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> }
+export function useDatos<TData = Awaited<ReturnType<typeof datos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof datos>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> } {
+
+  const queryOptions = getDatosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof datos>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCambiarDatosUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion`
+}
+
+export const cambiarDatos = async (edicionClinica: EdicionClinica, options?: Parameters<typeof pedir>[1]): Promise<DatosClinica> => {
+
+  return pedir<DatosClinica>(getCambiarDatosUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(edicionClinica)
+  }
+);}
+
+
+
+
+
+export const getCambiarDatosMutationKey = () => ['cambiarDatos'] as const;
+
+export const getCambiarDatosMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarDatos>>, TError,CambiarDatosMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarDatos>>, TError,CambiarDatosMutationVariables, TContext> => {
+
+const mutationKey = getCambiarDatosMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarDatos>>, CambiarDatosMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cambiarDatos(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarDatosMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarDatos>>>
+    export type CambiarDatosMutationBody = EdicionClinica
+    export type CambiarDatosMutationError = ErrorType<unknown>
+    export type CambiarDatosMutationVariables = {data: EdicionClinica}
+
+    export const useCambiarDatos = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarDatos>>, TError,CambiarDatosMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarDatos>>,
+        TError,
+        CambiarDatosMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarDatosMutationOptions(options), queryClient);
+    }
+
+export const getCambiarDireccionWebUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/direccion-web`
+}
+
+export const cambiarDireccionWeb = async (direccion: Direccion, options?: Parameters<typeof pedir>[1]): Promise<DatosClinica> => {
+
+  return pedir<DatosClinica>(getCambiarDireccionWebUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(direccion)
+  }
+);}
+
+
+
+
+
+export const getCambiarDireccionWebMutationKey = () => ['cambiarDireccionWeb'] as const;
+
+export const getCambiarDireccionWebMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarDireccionWeb>>, TError,CambiarDireccionWebMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarDireccionWeb>>, TError,CambiarDireccionWebMutationVariables, TContext> => {
+
+const mutationKey = getCambiarDireccionWebMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarDireccionWeb>>, CambiarDireccionWebMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cambiarDireccionWeb(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarDireccionWebMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarDireccionWeb>>>
+    export type CambiarDireccionWebMutationBody = Direccion
+    export type CambiarDireccionWebMutationError = ErrorType<unknown>
+    export type CambiarDireccionWebMutationVariables = {data: Direccion}
+
+    export const useCambiarDireccionWeb = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarDireccionWeb>>, TError,CambiarDireccionWebMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarDireccionWeb>>,
+        TError,
+        CambiarDireccionWebMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarDireccionWebMutationOptions(options), queryClient);
+    }
+
+export const getQuitarLogoUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/logo`
+}
+
+export const quitarLogo = async ( options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getQuitarLogoUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getQuitarLogoMutationKey = () => ['quitarLogo'] as const;
+
+export const getQuitarLogoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quitarLogo>>, TError,void, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof quitarLogo>>, TError,void, TContext> => {
+
+const mutationKey = getQuitarLogoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quitarLogo>>, void> = () => {
+
+
+          return  quitarLogo(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuitarLogoMutationResult = NonNullable<Awaited<ReturnType<typeof quitarLogo>>>
+
+    export type QuitarLogoMutationError = ErrorType<unknown>
+
+
+    export const useQuitarLogo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quitarLogo>>, TError,void, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof quitarLogo>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getQuitarLogoMutationOptions(options), queryClient);
+    }
+
+export const getLogoUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/logo`
+}
+
+export const logo = async ( options?: Parameters<typeof pedir>[1]): Promise<string> => {
+
+  return pedir<string>(getLogoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLogoQueryKey = () => {
+    const queryKey = [
+    `/api/v1/organizacion/logo`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof logo>>, ErrorType<unknown>>;
+    }
+
+
+export const getLogoQueryOptions = <TData = Awaited<ReturnType<typeof logo>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLogoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof logo>>> = ({ signal }) => logo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> }
+}
+
+export type LogoQueryResult = NonNullable<Awaited<ReturnType<typeof logo>>>
+export type LogoQueryError = ErrorType<unknown>
+
+
+export function useLogo<TData = Awaited<ReturnType<typeof logo>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof logo>>,
+          TError,
+          Awaited<ReturnType<typeof logo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> }
+export function useLogo<TData = Awaited<ReturnType<typeof logo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof logo>>,
+          TError,
+          Awaited<ReturnType<typeof logo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> }
+export function useLogo<TData = Awaited<ReturnType<typeof logo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> }
+export function useLogo<TData = Awaited<ReturnType<typeof logo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof logo>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> } {
+
+  const queryOptions = getLogoQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof logo>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCambiarLogoUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/logo`
+}
+
+export const cambiarLogo = async (cambiarLogoBody?: CambiarLogoBody, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+    const formData = cambiarLogoBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(cambiarLogoBody?.archivo !== undefined) {
+ formData.append(`archivo`, cambiarLogoBody.archivo);
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof pedir>[1]> = {
+    ...options,
+    method: 'PUT'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return pedir<void>(getCambiarLogoUrl(),
+  requestInit
+);}
+
+
+
+
+
+export const getCambiarLogoMutationKey = () => ['cambiarLogo'] as const;
+
+export const getCambiarLogoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarLogo>>, TError,CambiarLogoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarLogo>>, TError,CambiarLogoMutationVariables, TContext> => {
+
+const mutationKey = getCambiarLogoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarLogo>>, CambiarLogoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cambiarLogo(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarLogoMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarLogo>>>
+    export type CambiarLogoMutationBody = CambiarLogoBody | undefined
+    export type CambiarLogoMutationError = ErrorType<unknown>
+    export type CambiarLogoMutationVariables = {data?: CambiarLogoBody}
+
+    export const useCambiarLogo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarLogo>>, TError,CambiarLogoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarLogo>>,
+        TError,
+        CambiarLogoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarLogoMutationOptions(options), queryClient);
+    }
+
+export const getReglasUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/reglas`
+}
+
+export const reglas = async ( options?: Parameters<typeof pedir>[1]): Promise<Reglas> => {
+
+  return pedir<Reglas>(getReglasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReglasQueryKey = () => {
+    const queryKey = [
+    `/api/v1/organizacion/reglas`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof reglas>>, ErrorType<unknown>>;
+    }
+
+
+export const getReglasQueryOptions = <TData = Awaited<ReturnType<typeof reglas>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReglasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reglas>>> = ({ signal }) => reglas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> }
+}
+
+export type ReglasQueryResult = NonNullable<Awaited<ReturnType<typeof reglas>>>
+export type ReglasQueryError = ErrorType<unknown>
+
+
+export function useReglas<TData = Awaited<ReturnType<typeof reglas>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reglas>>,
+          TError,
+          Awaited<ReturnType<typeof reglas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> }
+export function useReglas<TData = Awaited<ReturnType<typeof reglas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reglas>>,
+          TError,
+          Awaited<ReturnType<typeof reglas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> }
+export function useReglas<TData = Awaited<ReturnType<typeof reglas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> }
+export function useReglas<TData = Awaited<ReturnType<typeof reglas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reglas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> } {
+
+  const queryOptions = getReglasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof reglas>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCambiarReglasUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/reglas`
+}
+
+export const cambiarReglas = async (edicionReglas: EdicionReglas, options?: Parameters<typeof pedir>[1]): Promise<Reglas> => {
+
+  return pedir<Reglas>(getCambiarReglasUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(edicionReglas)
+  }
+);}
+
+
+
+
+
+export const getCambiarReglasMutationKey = () => ['cambiarReglas'] as const;
+
+export const getCambiarReglasMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarReglas>>, TError,CambiarReglasMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarReglas>>, TError,CambiarReglasMutationVariables, TContext> => {
+
+const mutationKey = getCambiarReglasMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarReglas>>, CambiarReglasMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cambiarReglas(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarReglasMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarReglas>>>
+    export type CambiarReglasMutationBody = EdicionReglas
+    export type CambiarReglasMutationError = ErrorType<unknown>
+    export type CambiarReglasMutationVariables = {data: EdicionReglas}
+
+    export const useCambiarReglas = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarReglas>>, TError,CambiarReglasMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarReglas>>,
+        TError,
+        CambiarReglasMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarReglasMutationOptions(options), queryClient);
+    }
+
+export const getSituacionUrl = () => {
+
+
+
+
+  return `/api/v1/organizacion/situacion`
+}
+
+export const situacion = async ( options?: Parameters<typeof pedir>[1]): Promise<SituacionClinica> => {
+
+  return pedir<SituacionClinica>(getSituacionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSituacionQueryKey = () => {
+    const queryKey = [
+    `/api/v1/organizacion/situacion`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof situacion>>, ErrorType<unknown>>;
+    }
+
+
+export const getSituacionQueryOptions = <TData = Awaited<ReturnType<typeof situacion>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSituacionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof situacion>>> = ({ signal }) => situacion({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> }
+}
+
+export type SituacionQueryResult = NonNullable<Awaited<ReturnType<typeof situacion>>>
+export type SituacionQueryError = ErrorType<unknown>
+
+
+export function useSituacion<TData = Awaited<ReturnType<typeof situacion>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof situacion>>,
+          TError,
+          Awaited<ReturnType<typeof situacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> }
+export function useSituacion<TData = Awaited<ReturnType<typeof situacion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof situacion>>,
+          TError,
+          Awaited<ReturnType<typeof situacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> }
+export function useSituacion<TData = Awaited<ReturnType<typeof situacion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> }
+export function useSituacion<TData = Awaited<ReturnType<typeof situacion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof situacion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> } {
+
+  const queryOptions = getSituacionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof situacion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListarClinicasUrl = (params?: ListarClinicasParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/plataforma/organizaciones?${stringifiedParams}` : `/api/v1/plataforma/organizaciones`
+}
+
+export const listarClinicas = async (params?: ListarClinicasParams, options?: Parameters<typeof pedir>[1]): Promise<PaginaClinicas> => {
+
+  return pedir<PaginaClinicas>(getListarClinicasUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListarClinicasQueryKey = (params?: ListarClinicasParams,) => {
+    const queryKey = [
+    `/api/v1/plataforma/organizaciones`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listarClinicas>>, ErrorType<unknown>>;
+    }
+
+
+export const getListarClinicasQueryOptions = <TData = Awaited<ReturnType<typeof listarClinicas>>, TError = ErrorType<unknown>>(params?: ListarClinicasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarClinicasQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarClinicas>>> = ({ signal }) => listarClinicas(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> }
+}
+
+export type ListarClinicasQueryResult = NonNullable<Awaited<ReturnType<typeof listarClinicas>>>
+export type ListarClinicasQueryError = ErrorType<unknown>
+
+
+export function useListarClinicas<TData = Awaited<ReturnType<typeof listarClinicas>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListarClinicasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarClinicas>>,
+          TError,
+          Awaited<ReturnType<typeof listarClinicas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> }
+export function useListarClinicas<TData = Awaited<ReturnType<typeof listarClinicas>>, TError = ErrorType<unknown>>(
+ params?: ListarClinicasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarClinicas>>,
+          TError,
+          Awaited<ReturnType<typeof listarClinicas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> }
+export function useListarClinicas<TData = Awaited<ReturnType<typeof listarClinicas>>, TError = ErrorType<unknown>>(
+ params?: ListarClinicasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> }
+export function useListarClinicas<TData = Awaited<ReturnType<typeof listarClinicas>>, TError = ErrorType<unknown>>(
+ params?: ListarClinicasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarClinicas>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> } {
+
+  const queryOptions = getListarClinicasQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listarClinicas>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerClinicaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}`
+}
+
+export const verClinica = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<DetalleClinica> => {
+
+  return pedir<DetalleClinica>(getVerClinicaUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerClinicaQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/plataforma/organizaciones/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof verClinica>>, ErrorType<unknown>>;
+    }
+
+
+export const getVerClinicaQueryOptions = <TData = Awaited<ReturnType<typeof verClinica>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerClinicaQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verClinica>>> = ({ signal }) => verClinica(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> }
+}
+
+export type VerClinicaQueryResult = NonNullable<Awaited<ReturnType<typeof verClinica>>>
+export type VerClinicaQueryError = ErrorType<unknown>
+
+
+export function useVerClinica<TData = Awaited<ReturnType<typeof verClinica>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verClinica>>,
+          TError,
+          Awaited<ReturnType<typeof verClinica>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> }
+export function useVerClinica<TData = Awaited<ReturnType<typeof verClinica>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof verClinica>>,
+          TError,
+          Awaited<ReturnType<typeof verClinica>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> }
+export function useVerClinica<TData = Awaited<ReturnType<typeof verClinica>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> }
+export function useVerClinica<TData = Awaited<ReturnType<typeof verClinica>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof verClinica>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> } {
+
+  const queryOptions = getVerClinicaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof verClinica>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCambiarPlanUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/cambiar-plan`
+}
+
+export const cambiarPlan = async (id: string,
+    cambioPlan: CambioPlan, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getCambiarPlanUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cambioPlan)
+  }
+);}
+
+
+
+
+
+export const getCambiarPlanMutationKey = () => ['cambiarPlan'] as const;
+
+export const getCambiarPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarPlan>>, TError,CambiarPlanMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof cambiarPlan>>, TError,CambiarPlanMutationVariables, TContext> => {
+
+const mutationKey = getCambiarPlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarPlan>>, CambiarPlanMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  cambiarPlan(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CambiarPlanMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarPlan>>>
+    export type CambiarPlanMutationBody = CambioPlan
+    export type CambiarPlanMutationError = ErrorType<unknown>
+    export type CambiarPlanMutationVariables = {id: string;data: CambioPlan}
+
+    export const useCambiarPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cambiarPlan>>, TError,CambiarPlanMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cambiarPlan>>,
+        TError,
+        CambiarPlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCambiarPlanMutationOptions(options), queryClient);
+    }
+
+export const getExtenderPruebaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/extender-prueba`
+}
+
+export const extenderPrueba = async (id: string,
+    extension: Extension, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getExtenderPruebaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(extension)
+  }
+);}
+
+
+
+
+
+export const getExtenderPruebaMutationKey = () => ['extenderPrueba'] as const;
+
+export const getExtenderPruebaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extenderPrueba>>, TError,ExtenderPruebaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof extenderPrueba>>, TError,ExtenderPruebaMutationVariables, TContext> => {
+
+const mutationKey = getExtenderPruebaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extenderPrueba>>, ExtenderPruebaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  extenderPrueba(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtenderPruebaMutationResult = NonNullable<Awaited<ReturnType<typeof extenderPrueba>>>
+    export type ExtenderPruebaMutationBody = Extension
+    export type ExtenderPruebaMutationError = ErrorType<unknown>
+    export type ExtenderPruebaMutationVariables = {id: string;data: Extension}
+
+    export const useExtenderPrueba = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extenderPrueba>>, TError,ExtenderPruebaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof extenderPrueba>>,
+        TError,
+        ExtenderPruebaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExtenderPruebaMutationOptions(options), queryClient);
+    }
+
+export const getComprobanteUrl = (id: string,
+    pagoId: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/pagos/${pagoId}/comprobante`
+}
+
+export const comprobante = async (id: string,
+    pagoId: string, options?: Parameters<typeof pedir>[1]): Promise<string> => {
+
+  return pedir<string>(getComprobanteUrl(id,pagoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getComprobanteQueryKey = (id: string,
+    pagoId: string,) => {
+    const queryKey = [
+    `/api/v1/plataforma/organizaciones/${id}/pagos/${pagoId}/comprobante`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof comprobante>>, ErrorType<unknown>>;
+    }
+
+
+export const getComprobanteQueryOptions = <TData = Awaited<ReturnType<typeof comprobante>>, TError = ErrorType<unknown>>(id: string,
+    pagoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getComprobanteQueryKey(id,pagoId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof comprobante>>> = ({ signal }) => comprobante(id,pagoId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && pagoId !== null && pagoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> }
+}
+
+export type ComprobanteQueryResult = NonNullable<Awaited<ReturnType<typeof comprobante>>>
+export type ComprobanteQueryError = ErrorType<unknown>
+
+
+export function useComprobante<TData = Awaited<ReturnType<typeof comprobante>>, TError = ErrorType<unknown>>(
+ id: string,
+    pagoId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprobante>>,
+          TError,
+          Awaited<ReturnType<typeof comprobante>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> }
+export function useComprobante<TData = Awaited<ReturnType<typeof comprobante>>, TError = ErrorType<unknown>>(
+ id: string,
+    pagoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof comprobante>>,
+          TError,
+          Awaited<ReturnType<typeof comprobante>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> }
+export function useComprobante<TData = Awaited<ReturnType<typeof comprobante>>, TError = ErrorType<unknown>>(
+ id: string,
+    pagoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> }
+export function useComprobante<TData = Awaited<ReturnType<typeof comprobante>>, TError = ErrorType<unknown>>(
+ id: string,
+    pagoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof comprobante>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> } {
+
+  const queryOptions = getComprobanteQueryOptions(id,pagoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof comprobante>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmarPagoUrl = (id: string,
+    pagoId: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/pagos/${pagoId}/confirmar`
+}
+
+export const confirmarPago = async (id: string,
+    pagoId: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getConfirmarPagoUrl(id,pagoId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getConfirmarPagoMutationKey = () => ['confirmarPago'] as const;
+
+export const getConfirmarPagoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmarPago>>, TError,ConfirmarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmarPago>>, TError,ConfirmarPagoMutationVariables, TContext> => {
+
+const mutationKey = getConfirmarPagoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmarPago>>, ConfirmarPagoMutationVariables> = (props) => {
+          const {id,pagoId} = props ?? {};
+
+          return  confirmarPago(id,pagoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmarPagoMutationResult = NonNullable<Awaited<ReturnType<typeof confirmarPago>>>
+
+    export type ConfirmarPagoMutationError = ErrorType<unknown>
+    export type ConfirmarPagoMutationVariables = {id: string;pagoId: string}
+
+    export const useConfirmarPago = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmarPago>>, TError,ConfirmarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmarPago>>,
+        TError,
+        ConfirmarPagoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmarPagoMutationOptions(options), queryClient);
+    }
+
+export const getRechazarPagoUrl = (id: string,
+    pagoId: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/pagos/${pagoId}/rechazar`
+}
+
+export const rechazarPago = async (id: string,
+    pagoId: string,
+    motivo: Motivo, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getRechazarPagoUrl(id,pagoId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(motivo)
+  }
+);}
+
+
+
+
+
+export const getRechazarPagoMutationKey = () => ['rechazarPago'] as const;
+
+export const getRechazarPagoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rechazarPago>>, TError,RechazarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof rechazarPago>>, TError,RechazarPagoMutationVariables, TContext> => {
+
+const mutationKey = getRechazarPagoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rechazarPago>>, RechazarPagoMutationVariables> = (props) => {
+          const {id,pagoId,data} = props ?? {};
+
+          return  rechazarPago(id,pagoId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RechazarPagoMutationResult = NonNullable<Awaited<ReturnType<typeof rechazarPago>>>
+    export type RechazarPagoMutationBody = Motivo
+    export type RechazarPagoMutationError = ErrorType<unknown>
+    export type RechazarPagoMutationVariables = {id: string;pagoId: string;data: Motivo}
+
+    export const useRechazarPago = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rechazarPago>>, TError,RechazarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rechazarPago>>,
+        TError,
+        RechazarPagoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRechazarPagoMutationOptions(options), queryClient);
+    }
+
+export const getReactivarClinicaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/reactivar`
+}
+
+export const reactivarClinica = async (id: string, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getReactivarClinicaUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReactivarClinicaMutationKey = () => ['reactivarClinica'] as const;
+
+export const getReactivarClinicaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivarClinica>>, TError,ReactivarClinicaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof reactivarClinica>>, TError,ReactivarClinicaMutationVariables, TContext> => {
+
+const mutationKey = getReactivarClinicaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reactivarClinica>>, ReactivarClinicaMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  reactivarClinica(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReactivarClinicaMutationResult = NonNullable<Awaited<ReturnType<typeof reactivarClinica>>>
+
+    export type ReactivarClinicaMutationError = ErrorType<unknown>
+    export type ReactivarClinicaMutationVariables = {id: string}
+
+    export const useReactivarClinica = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivarClinica>>, TError,ReactivarClinicaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reactivarClinica>>,
+        TError,
+        ReactivarClinicaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReactivarClinicaMutationOptions(options), queryClient);
+    }
+
+export const getSuspenderClinicaUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/plataforma/organizaciones/${id}/suspender`
+}
+
+export const suspenderClinica = async (id: string,
+    motivo: Motivo, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+
+  return pedir<void>(getSuspenderClinicaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(motivo)
+  }
+);}
+
+
+
+
+
+export const getSuspenderClinicaMutationKey = () => ['suspenderClinica'] as const;
+
+export const getSuspenderClinicaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspenderClinica>>, TError,SuspenderClinicaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof suspenderClinica>>, TError,SuspenderClinicaMutationVariables, TContext> => {
+
+const mutationKey = getSuspenderClinicaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suspenderClinica>>, SuspenderClinicaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  suspenderClinica(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuspenderClinicaMutationResult = NonNullable<Awaited<ReturnType<typeof suspenderClinica>>>
+    export type SuspenderClinicaMutationBody = Motivo
+    export type SuspenderClinicaMutationError = ErrorType<unknown>
+    export type SuspenderClinicaMutationVariables = {id: string;data: Motivo}
+
+    export const useSuspenderClinica = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspenderClinica>>, TError,SuspenderClinicaMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suspenderClinica>>,
+        TError,
+        SuspenderClinicaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuspenderClinicaMutationOptions(options), queryClient);
+    }
+
+export const getMiSuscripcionUrl = () => {
+
+
+
+
+  return `/api/v1/suscripcion`
+}
+
+export const miSuscripcion = async ( options?: Parameters<typeof pedir>[1]): Promise<MiSuscripcion> => {
+
+  return pedir<MiSuscripcion>(getMiSuscripcionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMiSuscripcionQueryKey = () => {
+    const queryKey = [
+    `/api/v1/suscripcion`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof miSuscripcion>>, ErrorType<unknown>>;
+    }
+
+
+export const getMiSuscripcionQueryOptions = <TData = Awaited<ReturnType<typeof miSuscripcion>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMiSuscripcionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof miSuscripcion>>> = ({ signal }) => miSuscripcion({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> }
+}
+
+export type MiSuscripcionQueryResult = NonNullable<Awaited<ReturnType<typeof miSuscripcion>>>
+export type MiSuscripcionQueryError = ErrorType<unknown>
+
+
+export function useMiSuscripcion<TData = Awaited<ReturnType<typeof miSuscripcion>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof miSuscripcion>>,
+          TError,
+          Awaited<ReturnType<typeof miSuscripcion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> }
+export function useMiSuscripcion<TData = Awaited<ReturnType<typeof miSuscripcion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof miSuscripcion>>,
+          TError,
+          Awaited<ReturnType<typeof miSuscripcion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> }
+export function useMiSuscripcion<TData = Awaited<ReturnType<typeof miSuscripcion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> }
+export function useMiSuscripcion<TData = Awaited<ReturnType<typeof miSuscripcion>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof miSuscripcion>>, TError, TData>>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> } {
+
+  const queryOptions = getMiSuscripcionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof miSuscripcion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegistrarPagoUrl = () => {
+
+
+
+
+  return `/api/v1/suscripcion/pagos`
+}
+
+export const registrarPago = async (registrarPagoBody?: RegistrarPagoBody, options?: Parameters<typeof pedir>[1]): Promise<void> => {
+    const formData = registrarPagoBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(registrarPagoBody?.archivo !== undefined) {
+ formData.append(`archivo`, registrarPagoBody.archivo);
+ }
+if(registrarPagoBody?.datos !== undefined) {
+ formData.append(`datos`, JSON.stringify(registrarPagoBody.datos));
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof pedir>[1]> = {
+    ...options,
+    method: 'POST'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return pedir<void>(getRegistrarPagoUrl(),
+  requestInit
+);}
+
+
+
+
+
+export const getRegistrarPagoMutationKey = () => ['registrarPago'] as const;
+
+export const getRegistrarPagoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarPago>>, TError,RegistrarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+): UseMutationOptions<Awaited<ReturnType<typeof registrarPago>>, TError,RegistrarPagoMutationVariables, TContext> => {
+
+const mutationKey = getRegistrarPagoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registrarPago>>, RegistrarPagoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registrarPago(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegistrarPagoMutationResult = NonNullable<Awaited<ReturnType<typeof registrarPago>>>
+    export type RegistrarPagoMutationBody = RegistrarPagoBody | undefined
+    export type RegistrarPagoMutationError = ErrorType<unknown>
+    export type RegistrarPagoMutationVariables = {data?: RegistrarPagoBody}
+
+    export const useRegistrarPago = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrarPago>>, TError,RegistrarPagoMutationVariables, TContext>, request?: SecondParameter<typeof pedir>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registrarPago>>,
+        TError,
+        RegistrarPagoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegistrarPagoMutationOptions(options), queryClient);
     }
 
 export const getYoUrl = () => {

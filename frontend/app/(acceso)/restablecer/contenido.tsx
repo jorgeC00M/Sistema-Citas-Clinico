@@ -2,26 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
+import { Mensaje } from "@/components/ui/mensaje";
 import { useRestablecer } from "@/lib/api/generado";
 import { ErrorApi } from "@/lib/api/pedir";
+import { useCodigoDeEnlace } from "@/lib/enlace";
 import { t } from "@/textos/es";
 
 const datos = z.object({ password: z.string().min(10, t.restablecer.corta) });
 
-const escuchar = (avisar: () => void) => {
-  window.addEventListener("hashchange", avisar);
-  return () => window.removeEventListener("hashchange", avisar);
-};
-
 export function FormularioRestablecer() {
-  // El código llega después de "#", que el navegador nunca envía al servidor. Nulo mientras se carga la página.
-  const token = useSyncExternalStore(escuchar, () => window.location.hash.slice(1), () => null);
+  const token = useCodigoDeEnlace();
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(datos) });
   const cambio = useRestablecer();
 
@@ -66,17 +61,5 @@ export function FormularioRestablecer() {
         </Boton>
       )}
     </>
-  );
-}
-
-function Mensaje(p: { titulo: string; texto: string; enlace: string; boton: string }) {
-  return (
-    <div role="status" className="space-y-4">
-      <h1 className="text-2xl font-semibold">{p.titulo}</h1>
-      <p className="text-tenue">{p.texto}</p>
-      <Boton asChild ancho="completo">
-        <Link href={p.enlace}>{p.boton}</Link>
-      </Boton>
-    </div>
   );
 }

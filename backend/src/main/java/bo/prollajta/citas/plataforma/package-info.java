@@ -1,4 +1,4 @@
-/** Clínicas y consultorios. En M0 solo sus datos básicos; planes y suscripciones llegan en M1. */
+/** Clínicas y consultorios: sus datos, su plan y su suscripción. */
 @ApplicationModule(allowedDependencies = {"compartido", "auditoria", "mensajeria"})
 package bo.prollajta.citas.plataforma;
 

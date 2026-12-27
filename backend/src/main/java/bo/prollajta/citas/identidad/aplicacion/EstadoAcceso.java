@@ -42,10 +42,11 @@ public class EstadoAcceso {
     }
 
     /** @param organizacionId nulo si el token todavía no tiene clínica */
-    public boolean vale(UUID usuarioId, UUID sesionId, UUID organizacionId, int permisosVersion) {
+    public boolean vale(UUID usuarioId, UUID sesionId, UUID organizacionId, int permisosVersion, boolean superadmin) {
         Foto foto = fotos.get(usuarioId, this::leer);
         return foto.activo()
                 && foto.sesiones().contains(sesionId)
+                && (!superadmin || foto.superadmin())
                 && (organizacionId == null || Integer.valueOf(permisosVersion).equals(foto.versiones().get(organizacionId)));
     }
 
@@ -66,11 +67,12 @@ public class EstadoAcceso {
     private Foto leer(UUID usuarioId) {
         return transacciones.en(Contexto.soloUsuario(usuarioId), () -> new Foto(
                 usuarios.findById(usuarioId).filter(Usuario::activo).isPresent(),
+                usuarios.findById(usuarioId).filter(Usuario::superadmin).isPresent(),
                 membresias.findByUsuarioId(usuarioId).stream()
                         .filter(Membresia::activa)
                         .collect(Collectors.toMap(Membresia::organizacionId, Membresia::permisosVersion)),
                 Set.copyOf(sesiones.idsAbiertas(usuarioId))));
     }
 
-    private record Foto(boolean activo, Map<UUID, Integer> versiones, Set<UUID> sesiones) {}
+    private record Foto(boolean activo, boolean superadmin, Map<UUID, Integer> versiones, Set<UUID> sesiones) {}
 }

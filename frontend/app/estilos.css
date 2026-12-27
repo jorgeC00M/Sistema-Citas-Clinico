@@ -13,6 +13,8 @@
   --color-fondo: #f8fafc;
   --color-error: #b91c1c;
   --color-error-suave: #fef2f2;
+  --color-alerta: #92400e;
+  --color-alerta-suave: #fffbeb;
 }
 
 @layer base {

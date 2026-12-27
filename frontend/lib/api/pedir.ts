@@ -17,10 +17,19 @@ export class ErrorApi extends Error {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export type ErrorType<Cuerpo> = ErrorApi;
 
-const PUBLICAS = /^\/api\/v1\/auth\/(login|renovar|salir|recuperar|restablecer)$/;
+const PUBLICAS = /^\/api\/v1\/auth\/(login|renovar|salir|recuperar|restablecer|registro|verificar|invitacion|invitacion\/aceptar)$|^\/api\/v1\/catalogos\//;
 
-/** Lo usa todo el cliente generado. Si el token venció, lo renueva y repite la petición una vez. */
+/** Lo usa todo el cliente generado. */
 export async function pedir<T>(url: string, opciones: RequestInit = {}): Promise<T> {
+  return leer(await (await conseguir(url, opciones)).text()) as T;
+}
+
+export async function descargar(url: string): Promise<Blob> {
+  return (await conseguir(url, {})).blob();
+}
+
+/** Si el token venció, lo renueva y repite la petición una vez. */
+async function conseguir(url: string, opciones: RequestInit): Promise<Response> {
   const publica = PUBLICAS.test(url);
   let respuesta: Response;
   try {
@@ -32,14 +41,11 @@ export async function pedir<T>(url: string, opciones: RequestInit = {}): Promise
   } catch {
     throw new ErrorApi(0, "SIN_CONEXION", t.errorRed);
   }
-  if (respuesta.status === 204 || respuesta.headers.get("content-length") === "0") return undefined as T;
-  const texto = await respuesta.text();
-  const cuerpo = leer(texto);
   if (!respuesta.ok) {
-    const error = cuerpo?.error;
+    const error = leer(await respuesta.text())?.error;
     throw new ErrorApi(respuesta.status, error?.codigo ?? "ERROR", error?.mensaje ?? t.errorRed, error?.detalles);
   }
-  return cuerpo as T;
+  return respuesta;
 }
 
 function enviar(url: string, opciones: RequestInit, publica: boolean) {

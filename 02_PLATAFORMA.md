@@ -29,28 +29,39 @@ Prefijo de requisitos: **PLT**.
 ## 2. Modelo de datos
 
 ```
+especialidad (global)
+  codigo, nombre, perfil, orden
+
 plan (global)
-  id, codigo (GRATIS|PROFESIONAL|CLINICA), nombre, precio_mensual_centavos, precio_anual_centavos,
-  max_profesionales, max_sedes, max_citas_mes (null = ilimitado), max_whatsapp_mes, activo
+  codigo (GRATIS|PROFESIONAL|CLINICA), nombre, precio_mensual_centavos, precio_anual_centavos,
+  max_profesionales, max_sedes, max_citas_mes (null = ilimitado), max_whatsapp_mes, orden
 
 plan_funcion (global)
-  plan_id, funcion (enum), habilitada
+  plan, funcion (enum); si no hay fila, el plan no la incluye
 
 organizacion
   id, nombre, slug (único, para la URL pública), tipo (CONSULTORIO|CLINICA),
-  perfil (MEDICO|ODONTOLOGICO|MIXTO|OTRO), modulos (enum[]),
-  nit (opcional), razon_social, telefono, email, logo_url, color_primario,
+  perfil (MEDICO|ODONTOLOGICO|MIXTO|OTRO), modulos (enum[]), especialidad, ciudad,
+  nit (opcional), razon_social, telefono, email, logo_id, color_primario (M5),
+  slug_cambiado_en, datos_completados_en, version,
   zona_horaria (default America/La_Paz), moneda (default BOB), pais (default BO),
   estado (ACTIVA|SUSPENDIDA|CANCELADA), motivo_suspension, cancelada_en, creado_en
 
+slug_anterior
+  slug, organizacion_id, expira_en          -- redirige 90 días (PLT-04)
+
+archivo
+  id, organizacion_id, uso (LOGO|COMPROBANTE), tipo, contenido (hasta 5 MB, D-47), creado_en
+
 suscripcion
-  id, organizacion_id, plan_id, periodo (MENSUAL|ANUAL), inicio, fin (null en GRATIS),
-  estado (EN_PRUEBA|VIGENTE|EN_GRACIA|GRATIS|CANCELADA), gracia_hasta, renovacion_automatica
+  organizacion_id, plan, periodo (MENSUAL|ANUAL), inicio, fin (null en GRATIS),
+  estado (EN_PRUEBA|VIGENTE|EN_GRACIA|GRATIS|CANCELADA), gracia_hasta, ultimo_aviso
   una sola suscripción por organización; los cambios quedan en auditoría
 
 pago_suscripcion
-  id, organizacion_id, suscripcion_id, monto_centavos, metodo (QR|TRANSFERENCIA|EFECTIVO),
-  referencia, comprobante_url, estado (PENDIENTE|CONFIRMADO|RECHAZADO), confirmado_por, confirmado_en
+  id, organizacion_id, plan, periodo, monto_centavos, metodo (QR|TRANSFERENCIA), referencia, comprobante_id,
+  estado (PENDIENTE|CONFIRMADO|RECHAZADO), motivo_rechazo, resuelto_por, resuelto_en, alertado_en
+  uno PENDIENTE por organización como máximo
 
 configuracion_organizacion   (1 a 1 con organizacion; ver sección 5)
 
@@ -138,6 +149,19 @@ Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, L
 ### Cancelación
 - **PLT-17** El dueño puede cancelar la cuenta: se mantiene acceso de solo lectura 90 días y puede exportar todo (pacientes CSV, citas CSV, fichas PDF). Luego los datos se archivan cifrados según el plazo de conservación clínico y se eliminan los datos de agenda. Durante esos 90 días el dueño puede reactivarla.
 
+### Qué se construyó en M1 y qué espera a otro módulo
+
+| Requisito | Falta | Llega en |
+|---|---|---|
+| PLT-02 | Impedir publicar la página sin email verificado | M5 (hoy solo avisa) |
+| PLT-03 | Paso 1: dirección y mapa, que son de la sede. Pasos 2 a 5 | M2 y M5 |
+| PLT-04 | Que la dirección anterior redirija (ya queda guardada) | M5 |
+| PLT-06 | Confirmación automática por la pasarela QR | M7 (P-03) |
+| PLT-08 | Elegir qué profesionales siguen activos al bajar de plan | M2 |
+| PLT-12 y `02` §7 | Que la suspensión bloquee reservas, citas y pacientes nuevos (hoy bloquea personal) | M3 a M5 |
+
+**Reglas que se precisaron al construir:** el monto del pago lo pone el sistema según el plan. Con el plan al día solo se renueva el mismo; otro plan lo cambia el superadmin. Quien paga durante la prueba o antes de vencer no pierde los días que le quedan. Quien renueva en la gracia no la gana gratis: el nuevo periodo empieza cuando venció el anterior. Las 72 h de pausa se cuentan desde que debía bajar a Gratis.
+
 ## 5. Configuración de la organización
 
 Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada valor puede sobrescribirse por profesional o servicio cuando tenga sentido.
@@ -165,7 +189,9 @@ Tabla `configuracion_organizacion` (valores por defecto entre paréntesis). Cada
 | Apariencia | `mostrar_precios` | true |
 | | `mensaje_bienvenida` | "" |
 | Privacidad | `texto_politica_privacidad` | plantilla del sistema |
-| Formato | `formato_hora` | 24H |
+| Formato | `formato_hora` (H24 / H12) | H24 |
+
+Se crean con el módulo que las usa. En M1 existen las de Reservas (menos `campos_obligatorios_paciente` y `pedir_documento`), Cancelación, Inasistencias y Formato; las demás llegan en M5 a M7.
 
 ## 6. Modalidades de venta
 

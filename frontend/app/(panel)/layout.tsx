@@ -3,7 +3,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { AvisosClinica } from "@/components/clinica/avisos";
 import { EstadoSesion } from "@/components/estado-sesion";
+import { Menu } from "@/components/menu";
 import { AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { useAccionesSesion, useSesion } from "@/lib/usar-sesion";
@@ -47,12 +49,14 @@ export default function DisenoPanel({ children }: { children: React.ReactNode })
               <p className="truncate font-semibold">{clinica.nombre}</p>
             )}
           </div>
+          <Menu permisos={yo.permisos} />
           <Boton tipo="secundario" disabled={salida.isPending} onClick={() => salida.mutate()}>
             {t.salir}
           </Boton>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6 pb-24 sm:py-8">
+        <AvisosClinica yo={yo} zona={clinica.zonaHoraria} />
         {fallo && <AvisoError>{fallo.message}</AvisoError>}
         {children}
       </main>

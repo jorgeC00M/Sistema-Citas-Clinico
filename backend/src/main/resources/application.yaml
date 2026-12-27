@@ -26,14 +26,22 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
   lifecycle.timeout-per-shutdown-phase: 30s
 
 app:
   url: ${APP_URL}
   correo-remitente: ${MAIL_FROM}
+  # Quién recibe los avisos para el superadministrador, por ejemplo un pago sin revisar.
+  correo-alertas: ${ALERTAS_EMAIL}
+  # A dónde pagan las clínicas su plan. Se muestra tal cual en Configuración → Plan.
+  instrucciones-pago: ${INSTRUCCIONES_PAGO:}
   acceso:
     jwt-secreto: ${JWT_ACCESS_SECRET}
     cookie-segura: true
+    registros-por-hora: 10  # clínicas nuevas desde una misma IP
   cifrado:
     claves: ${DATA_ENCRYPTION_KEYS}
     activa: ${DATA_ENCRYPTION_ACTIVE_KEY}
@@ -43,6 +51,8 @@ server:
   # Lee la IP real que envía el proxy, solo si la conexión viene de la red interna.
   forward-headers-strategy: native
   error.include-message: never
+  # Lee completo un archivo algo pasado de tamaño: si corta la conexión, el navegador no ve el error 413.
+  tomcat.max-swallow-size: 12MB
 
 management:
   endpoints.web.exposure.include: health

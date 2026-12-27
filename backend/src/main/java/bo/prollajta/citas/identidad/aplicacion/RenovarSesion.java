@@ -63,14 +63,15 @@ public class RenovarSesion {
             throw ErrorNegocio.sesionVencida();
         }
         UUID buscada = organizacionId != null ? organizacionId : rotacion.organizacionId();
-        Membresia membresia = transacciones.en(contexto, () -> {
-            usuarios.findById(rotacion.usuarioId()).filter(Usuario::activo).orElseThrow(ErrorNegocio::sesionVencida);
-            return membresias.findByUsuarioId(rotacion.usuarioId()).stream()
+        AccesoEmitido acceso = transacciones.en(contexto, () -> {
+            Usuario usuario = usuarios.findById(rotacion.usuarioId()).filter(Usuario::activo)
+                    .orElseThrow(ErrorNegocio::sesionVencida);
+            Membresia membresia = membresias.findByUsuarioId(usuario.id()).stream()
                     .filter(m -> m.activa() && m.organizacionId().equals(buscada))
                     .findFirst().orElse(null);
+            return emisor.emitir(usuario.id(), rotacion.sesionId(), membresia, usuario.superadmin());
         });
-        return new SesionAbierta(
-                emisor.emitir(rotacion.usuarioId(), rotacion.sesionId(), membresia), rotacion.nuevo().valor());
+        return new SesionAbierta(acceso, rotacion.nuevo().valor());
     }
 
     private Optional<Rotacion> rotar(byte[] hash) {

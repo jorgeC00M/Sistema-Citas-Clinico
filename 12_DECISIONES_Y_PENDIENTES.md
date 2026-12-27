@@ -56,6 +56,9 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | D-44 | **El refresh token es un valor aleatorio** guardado como hash, en lugar de un JWT con su propio secreto (26/12/2026) | Se puede revocar al instante y hay un secreto menos que cuidar. Detalle en `docs/adr/0003` | Refresh token JWT |
 | D-45 | **Respaldos cifrados con clave pública (OpenPGP)**; la privada nunca está en el servidor (26/12/2026) | Quien entre al servidor no puede leer respaldos anteriores | Una sola clave simétrica en el servidor |
 | D-46 | **Los detalles técnicos van en `docs/adr/`**; aquí queda solo la decisión (26/12/2026) | ROB-35, sin alargar este documento | Todo en un solo lugar |
+| D-47 | **Logos y comprobantes se guardan en PostgreSQL** (hasta 5 MB) mientras no exista el almacenamiento de archivos de M3 (27/12/2026) | Son pocos y pequeños, quedan aislados por RLS y entran en los respaldos sin otro servicio que pagar | Adelantar a M1 el almacenamiento S3 |
+| D-48 | **El superadministrador se asigna solo en la base**, y el sistema no tiene permiso para hacerlo (27/12/2026) | Ni un error ni una cuenta robada pueden crear otro superadministrador | Pantalla para nombrarlos |
+| D-49 | **El acceso de soporte y el de una clínica nunca se mezclan**: el superadmin entra sin clínica activa (27/12/2026) | Cada acción queda claramente como de soporte en la auditoría de la clínica | Un token con ambos permisos |
 
 > Para cambiar una decisión, agregar una fila nueva "D-xx reemplaza a D-yy" con fecha y motivo; no borrar la anterior.
 
@@ -64,7 +67,7 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | ID | Pregunta | Quién decide | Necesario antes de | Opciones / notas |
 |---|---|---|---|---|
 | P-01 | **Nombre comercial y dominio** definitivos | Dueño del producto | M5 (página pública) | "ProLlajta Citas" es provisional. Verificar dominio `.bo` y `.com`, y redes |
-| P-02 | **Precios de los planes** en Bs | Dueño del producto | Piloto | Validar en entrevistas y piloto; propuesta en `02_PLATAFORMA` §3 |
+| P-02 | **Precios de los planes** en Bs | Dueño del producto | Piloto | Validar en entrevistas y piloto; propuesta en `02_PLATAFORMA` §3. Faltan el precio anual (sin él solo se vende por mes) y cómo cobrar los Bs 60 por profesional extra (hoy el máximo es 5) |
 | P-03 | **Pasarela de pago QR** | Dueño + técnico | M7 | Comparar Libélula, otras pasarelas y APIs QR de bancos: comisión, requisitos para el comercio (NIT, cuenta), webhooks, reembolsos, tiempo de alta |
 | P-04 | **WhatsApp**: Meta directo o proveedor (BSP) | Técnico | M6 (iniciar el trámite en M0) | Requiere cuenta de empresa verificada en Meta (Business Manager), número dedicado, plantillas aprobadas. Calcular costo por mensaje *utility* y *authentication* para Bolivia |
 | P-05 | **VPS propio de producción** (2 vCPU, 8 GB o más) | Dueño + técnico | Lanzamiento, o antes del primer cliente que pague | El piloto usa el VPS actual (1 vCPU, 4 GB). Comparar ampliar el plan actual con otros proveedores. Considerar latencia desde Bolivia y dónde se guardan datos de salud |
@@ -85,6 +88,7 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | P-20 | **Segundo proveedor** para respaldos externos y réplica futura | Técnico | M0 | Distinto al del VPS y al de los archivos (ROB-07, ROB-12) |
 | P-21 | **Calendario con columnas por profesional** | Técnico | M4 | Esa vista de FullCalendar es de pago (*Premium*). Opciones: comprar la licencia, usar react-big-calendar (MIT) o empezar con la agenda de un profesional a la vez |
 | P-22 | **Memoria disponible en el VPS actual** con los otros proyectos funcionando | Dueño | Piloto | Ejecutar `free -h` y ver *available*: se necesitan 2 GB |
+| P-24 | **La prueba gratuita incluye 1 solo profesional** (es la del plan Profesional). Una clínica con varios no puede invitarlos hasta pagar el plan Clínica o que soporte se lo cambie. ¿Dar a las clínicas la prueba del plan Clínica? | Dueño del producto | Piloto | Hoy funciona como dice `02` §3 |
 | P-23 | ¿Son adecuados los plazos propuestos? 7 días para corregir, 24 h para responder, 3 h antes de la cita, 24 h para el comprobante | Dueño + piloto | Piloto | Son valores iniciales. Los dos de respuesta ya son configurables por clínica (`02` §5) |
 
 ## 3. Riesgos

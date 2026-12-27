@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,13 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ResponseEntity<RespuestaError> versionDistinta(OptimisticLockingFailureException e) {
         return responder(HttpStatus.CONFLICT, "VERSION_DISTINTA", "Otra persona cambió estos datos. Vuelve a cargarlos.");
+    }
+
+    /** Dos personas hicieron lo mismo a la vez y una restricción de la base detuvo a la segunda. */
+    @ExceptionHandler
+    ResponseEntity<RespuestaError> choque(DataIntegrityViolationException e) {
+        log.warn("Una restricción de la base rechazó un cambio: {}", e.getClass().getSimpleName());
+        return responder(HttpStatus.CONFLICT, "CAMBIO_SIMULTANEO", "Otra persona hizo un cambio al mismo tiempo. Intenta de nuevo.");
     }
 
     @ExceptionHandler
@@ -59,6 +67,7 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
             Exception e, Object cuerpo, HttpHeaders cabeceras, HttpStatusCode estado, WebRequest peticion) {
         var error = switch (estado.value()) {
             case 404 -> RespuestaError.de("NO_ENCONTRADO", "No encontrado.", Map.of());
+            case 413 -> RespuestaError.de("ARCHIVO_MUY_GRANDE", "El archivo es muy grande.", Map.of());
             case 405 -> RespuestaError.de("METODO_NO_PERMITIDO", "Operación no permitida.", Map.of());
             default -> RespuestaError.de("PETICION_INVALIDA", "No se pudo entender la petición.", Map.of());
         };

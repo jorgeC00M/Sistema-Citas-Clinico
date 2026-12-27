@@ -38,6 +38,6 @@ public class CambiarOrganizacion {
             sesiones.bloquear(sesionId).orElseThrow(ErrorNegocio::sesionVencida).elegir(organizacionId);
             auditoria.registrar("CLINICA_ELEGIDA", "sesion", sesionId);
         });
-        return emisor.emitir(usuarioId, sesionId, membresia);
+        return emisor.emitir(usuarioId, sesionId, membresia, false);
     }
 }

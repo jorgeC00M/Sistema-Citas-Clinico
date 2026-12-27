@@ -1,6 +1,9 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { EstadoSesion } from "@/components/estado-sesion";
 import { AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
@@ -8,12 +11,18 @@ import { useAccionesSesion, useSesion } from "@/lib/usar-sesion";
 import { t } from "@/textos/es";
 
 export function ElegirClinica() {
+  const router = useRouter();
   const { yo, error, reintentar } = useSesion();
   const { cambiarClinica, cerrar } = useAccionesSesion();
   const cambio = useMutation({ mutationFn: cambiarClinica });
   const salida = useMutation({ mutationFn: cerrar });
 
-  if (!yo) return <EstadoSesion error={error} reintentar={reintentar} />;
+  const vaASoporte = yo?.superadmin === true && yo.clinicas.length === 0;
+  useEffect(() => {
+    if (vaASoporte) router.replace("/admin-plataforma");
+  }, [vaASoporte, router]);
+
+  if (!yo || vaASoporte) return <EstadoSesion error={error} reintentar={reintentar} />;
   return (
     <>
       {yo.clinicas.length === 0 ? (
@@ -41,6 +50,11 @@ export function ElegirClinica() {
           </li>
         ))}
       </ul>
+      {yo.superadmin && (
+        <Boton asChild tipo="secundario" ancho="completo">
+          <Link href="/admin-plataforma">{t.soporte.titulo}</Link>
+        </Boton>
+      )}
       <Boton tipo="enlace" disabled={salida.isPending} onClick={() => salida.mutate()}>
         {t.salir}
       </Boton>

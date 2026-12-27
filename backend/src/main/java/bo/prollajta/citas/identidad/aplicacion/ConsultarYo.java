@@ -7,6 +7,7 @@ import bo.prollajta.citas.compartido.error.ErrorNegocio;
 import bo.prollajta.citas.identidad.datos.MembresiaRepositorio;
 import bo.prollajta.citas.identidad.datos.UsuarioRepositorio;
 import bo.prollajta.citas.identidad.dominio.Membresia;
+import bo.prollajta.citas.identidad.dominio.Permiso;
 import bo.prollajta.citas.identidad.dominio.Rol;
 import bo.prollajta.citas.plataforma.Organizaciones;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -38,8 +39,10 @@ public class ConsultarYo {
             var clinicas = organizaciones.buscar(activas.stream().map(Membresia::organizacionId).toList()).stream()
                     .map(o -> new Clinica(o.id(), o.nombre(), o.zonaHoraria(), rolesEn(activas, o.id())))
                     .toList();
-            return new Yo(usuario.id(), usuario.nombre(), usuario.apellido(), usuario.email(),
-                    contexto.organizacionId(), clinicas);
+            var permisos = activas.stream().filter(m -> m.organizacionId().equals(contexto.organizacionId())).findFirst()
+                    .map(m -> Permiso.codigosDe(m.roles())).orElse(List.of());
+            return new Yo(usuario.id(), usuario.nombre(), usuario.apellido(), usuario.email(), usuario.emailVerificado(),
+                    usuario.superadmin(), contexto.organizacionId(), permisos, clinicas);
         });
     }
 
@@ -47,9 +50,12 @@ public class ConsultarYo {
         return membresias.stream().filter(m -> m.organizacionId().equals(organizacionId)).findFirst().orElseThrow().roles();
     }
 
-    /** @param clinicaActivaId nulo si todavía no eligió */
-    public record Yo(UUID id, String nombre, String apellido, String email,
-            @Schema(nullable = true) UUID clinicaActivaId, List<Clinica> clinicas) {}
+    /**
+     * @param clinicaActivaId nulo si todavía no eligió
+     * @param permisos los que tiene en la clínica activa; sirven para ocultar botones, el servidor siempre vuelve a revisar
+     */
+    public record Yo(UUID id, String nombre, String apellido, String email, boolean emailVerificado, boolean superadmin,
+            @Schema(nullable = true) UUID clinicaActivaId, List<String> permisos, List<Clinica> clinicas) {}
 
     public record Clinica(UUID id, String nombre, String zonaHoraria, List<Rol> roles) {}
 }

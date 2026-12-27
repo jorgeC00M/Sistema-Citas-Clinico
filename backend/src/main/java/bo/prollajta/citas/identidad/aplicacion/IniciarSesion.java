@@ -89,7 +89,7 @@ public class IniciarSesion {
         tokens.save(new SesionToken(refresh.hash(), sesion.id(), ahora));
         auditoria.registrar("INICIO_SESION", "sesion", sesion.id());
         estadoAcceso.olvidar(usuarioId);
-        return Optional.of(new SesionAbierta(emisor.emitir(usuarioId, sesion.id(), membresia), refresh.valor()));
+        return Optional.of(new SesionAbierta(emisor.emitir(usuarioId, sesion.id(), membresia, usuario.superadmin()), refresh.valor()));
     }
 
     private void registrarFallo(Usuario leido) {

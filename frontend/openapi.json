@@ -14,6 +14,44 @@
         "required" : [ "expiraEn", "token" ],
         "type" : "object"
       },
+      "Aceptacion" : {
+        "properties" : {
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : [ "string", "null" ]
+          },
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "CambioPlan" : {
+        "properties" : {
+          "plan" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "plan" ],
+        "type" : "object"
+      },
       "Clinica" : {
         "properties" : {
           "id" : {
@@ -53,6 +91,276 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "DatosClinica" : {
+        "properties" : {
+          "ciudad" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "especialidad" : {
+            "type" : [ "string", "null" ]
+          },
+          "modulos" : {
+            "items" : {
+              "enum" : [ "ODONTOGRAMA" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "nit" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "perfil" : {
+            "enum" : [ "MEDICO", "ODONTOLOGICO", "MIXTO", "OTRO" ],
+            "type" : "string"
+          },
+          "razonSocial" : {
+            "type" : [ "string", "null" ]
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "slugEditableDesde" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "telefono" : {
+            "type" : [ "string", "null" ]
+          },
+          "tieneLogo" : {
+            "type" : "boolean"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTORIO", "CLINICA" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "modulos", "nombre", "perfil", "slug", "tieneLogo", "tipo", "version" ],
+        "type" : "object"
+      },
+      "Detalle" : {
+        "properties" : {
+          "clinica" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "tieneCuenta" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "clinica", "email", "roles", "tieneCuenta" ],
+        "type" : "object"
+      },
+      "DetalleClinica" : {
+        "properties" : {
+          "ciudad" : {
+            "type" : [ "string", "null" ]
+          },
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "estado" : {
+            "enum" : [ "ACTIVA", "SUSPENDIDA", "CANCELADA" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "motivoSuspension" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "pagos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PagoVista"
+            },
+            "type" : "array"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "suscripcion" : {
+            "$ref" : "#/components/schemas/SuscripcionVista"
+          },
+          "telefono" : {
+            "type" : [ "string", "null" ]
+          },
+          "uso" : {
+            "$ref" : "#/components/schemas/Uso"
+          }
+        },
+        "required" : [ "creadoEn", "estado", "id", "nombre", "pagos", "slug", "suscripcion", "uso" ],
+        "type" : "object"
+      },
+      "Direccion" : {
+        "properties" : {
+          "slug" : {
+            "maxLength" : 60,
+            "minLength" : 3,
+            "pattern" : "[a-z0-9]+(-[a-z0-9]+)*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "slug" ],
+        "type" : "object"
+      },
+      "EdicionClinica" : {
+        "properties" : {
+          "ciudad" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "especialidad" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "modulos" : {
+            "items" : {
+              "enum" : [ "ODONTOGRAMA" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "nit" : {
+            "pattern" : "\\s*[0-9]{0,15}\\s*",
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "perfil" : {
+            "enum" : [ "MEDICO", "ODONTOLOGICO", "MIXTO", "OTRO" ],
+            "type" : "string"
+          },
+          "razonSocial" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "telefono" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTORIO", "CLINICA" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "ciudad", "email", "especialidad", "modulos", "nombre", "perfil", "telefono", "tipo", "version" ],
+        "type" : "object"
+      },
+      "EdicionReglas" : {
+        "properties" : {
+          "accionBloqueo" : {
+            "enum" : [ "EXIGIR_ADELANTO", "BLOQUEAR_ONLINE" ],
+            "type" : "string"
+          },
+          "anticipacionMaximaDias" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "anticipacionMinimaMin" : {
+            "format" : "int32",
+            "maximum" : 20160,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "bloqueoTrasInasistencias" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "cancelacionMinimaHoras" : {
+            "format" : "int32",
+            "maximum" : 168,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "formatoHora" : {
+            "enum" : [ "H24", "H12" ],
+            "type" : "string"
+          },
+          "intervaloSlotsMin" : {
+            "enum" : [ "5", "10", "15", "20", "30", "60" ],
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxReprogramaciones" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "requiereAprobacion" : {
+            "type" : "boolean"
+          },
+          "reservaOnlineActiva" : {
+            "type" : "boolean"
+          },
+          "respuestaMinimaAntesHoras" : {
+            "format" : "int32",
+            "maximum" : 48,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "respuestaSolicitudHoras" : {
+            "format" : "int32",
+            "maximum" : 72,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "version" ],
+        "type" : "object"
+      },
       "Eleccion" : {
         "properties" : {
           "organizacionId" : {
@@ -61,6 +369,328 @@
           }
         },
         "required" : [ "organizacionId" ],
+        "type" : "object"
+      },
+      "Enlace" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "EquipoVista" : {
+        "properties" : {
+          "invitaciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InvitacionVista"
+            },
+            "type" : "array"
+          },
+          "miembros" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MiembroVista"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "invitaciones", "miembros" ],
+        "type" : "object"
+      },
+      "Especialidad" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "nombre" ],
+        "type" : "object"
+      },
+      "Extension" : {
+        "properties" : {
+          "dias" : {
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "dias" ],
+        "type" : "object"
+      },
+      "Fila" : {
+        "properties" : {
+          "ciudad" : {
+            "type" : [ "string", "null" ]
+          },
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "estado" : {
+            "enum" : [ "ACTIVA", "SUSPENDIDA", "CANCELADA" ],
+            "type" : "string"
+          },
+          "estadoSuscripcion" : {
+            "enum" : [ "EN_PRUEBA", "VIGENTE", "EN_GRACIA", "GRATIS", "CANCELADA" ],
+            "type" : "string"
+          },
+          "fin" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "pagoEnRevision" : {
+            "type" : "boolean"
+          },
+          "plan" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "creadoEn", "estado", "estadoSuscripcion", "id", "nombre", "pagoEnRevision", "plan", "slug" ],
+        "type" : "object"
+      },
+      "Hecho" : {
+        "properties" : {
+          "accion" : {
+            "type" : "string"
+          },
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quien" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "accion", "creadoEn", "id" ],
+        "type" : "object"
+      },
+      "InvitacionNueva" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "email", "roles" ],
+        "type" : "object"
+      },
+      "InvitacionVista" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "expiraEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "vencida" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "expiraEn", "id", "roles", "vencida" ],
+        "type" : "object"
+      },
+      "MiSuscripcion" : {
+        "properties" : {
+          "instrucciones" : {
+            "type" : "string"
+          },
+          "pagos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PagoVista"
+            },
+            "type" : "array"
+          },
+          "planes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlanVista"
+            },
+            "type" : "array"
+          },
+          "suscripcion" : {
+            "$ref" : "#/components/schemas/SuscripcionVista"
+          },
+          "uso" : {
+            "$ref" : "#/components/schemas/Uso"
+          }
+        },
+        "required" : [ "instrucciones", "pagos", "planes", "suscripcion", "uso" ],
+        "type" : "object"
+      },
+      "MiembroVista" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "estado" : {
+            "enum" : [ "INVITADO", "ACTIVO", "SUSPENDIDO" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "soyYo" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "estado", "id", "nombre", "roles", "soyYo" ],
+        "type" : "object"
+      },
+      "Motivo" : {
+        "properties" : {
+          "motivo" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "motivo" ],
+        "type" : "object"
+      },
+      "PaginaAuditoria" : {
+        "properties" : {
+          "datos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Hecho"
+            },
+            "type" : "array"
+          },
+          "siguienteCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "datos" ],
+        "type" : "object"
+      },
+      "PaginaClinicas" : {
+        "properties" : {
+          "datos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Fila"
+            },
+            "type" : "array"
+          },
+          "siguienteCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "datos" ],
+        "type" : "object"
+      },
+      "PagoNuevo" : {
+        "properties" : {
+          "metodo" : {
+            "enum" : [ "QR", "TRANSFERENCIA" ],
+            "type" : "string"
+          },
+          "periodo" : {
+            "enum" : [ "MENSUAL", "ANUAL" ],
+            "type" : "string"
+          },
+          "plan" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "referencia" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "metodo", "periodo", "plan" ],
+        "type" : "object"
+      },
+      "PagoVista" : {
+        "properties" : {
+          "creadoEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "estado" : {
+            "enum" : [ "PENDIENTE", "CONFIRMADO", "RECHAZADO" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "metodo" : {
+            "enum" : [ "QR", "TRANSFERENCIA" ],
+            "type" : "string"
+          },
+          "montoCentavos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "motivoRechazo" : {
+            "type" : [ "string", "null" ]
+          },
+          "periodo" : {
+            "enum" : [ "MENSUAL", "ANUAL" ],
+            "type" : "string"
+          },
+          "plan" : {
+            "type" : "string"
+          },
+          "referencia" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "creadoEn", "estado", "id", "metodo", "montoCentavos", "periodo", "plan" ],
         "type" : "object"
       },
       "PasswordNueva" : {
@@ -79,6 +709,152 @@
         "required" : [ "password", "token" ],
         "type" : "object"
       },
+      "PlanVista" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "maxCitasMes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "maxProfesionales" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "maxSedes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "maxWhatsappMes" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "precioAnualCentavos" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "precioMensualCentavos" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "codigo", "nombre", "precioMensualCentavos" ],
+        "type" : "object"
+      },
+      "Registro" : {
+        "properties" : {
+          "apellido" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "ciudad" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "clinica" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "especialidad" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "nombre" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "telefono" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tipo" : {
+            "enum" : [ "CONSULTORIO", "CLINICA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "apellido", "ciudad", "clinica", "email", "especialidad", "nombre", "password", "telefono", "tipo" ],
+        "type" : "object"
+      },
+      "Reglas" : {
+        "properties" : {
+          "accionBloqueo" : {
+            "enum" : [ "EXIGIR_ADELANTO", "BLOQUEAR_ONLINE" ],
+            "type" : "string"
+          },
+          "anticipacionMaximaDias" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "anticipacionMinimaMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bloqueoTrasInasistencias" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cancelacionMinimaHoras" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "formatoHora" : {
+            "enum" : [ "H24", "H12" ],
+            "type" : "string"
+          },
+          "intervaloSlotsMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxReprogramaciones" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "requiereAprobacion" : {
+            "type" : "boolean"
+          },
+          "reservaOnlineActiva" : {
+            "type" : "boolean"
+          },
+          "respuestaMinimaAntesHoras" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "respuestaSolicitudHoras" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "version" ],
+        "type" : "object"
+      },
       "Renovacion" : {
         "properties" : {
           "organizacionId" : {
@@ -86,6 +862,55 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "RolesNuevos" : {
+        "properties" : {
+          "roles" : {
+            "items" : {
+              "enum" : [ "ADMIN", "PROFESIONAL", "RECEPCION" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "roles" ],
+        "type" : "object"
+      },
+      "SituacionClinica" : {
+        "properties" : {
+          "datosCompletos" : {
+            "type" : "boolean"
+          },
+          "estado" : {
+            "enum" : [ "ACTIVA", "SUSPENDIDA", "CANCELADA" ],
+            "type" : "string"
+          },
+          "funciones" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "modulos" : {
+            "items" : {
+              "enum" : [ "ODONTOGRAMA" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "suscripcion" : {
+            "enum" : [ "EN_PRUEBA", "VIGENTE", "EN_GRACIA", "GRATIS", "CANCELADA" ],
+            "type" : "string"
+          },
+          "vence" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "datosCompletos", "estado", "funciones", "modulos", "suscripcion" ],
         "type" : "object"
       },
       "Solicitud" : {
@@ -98,6 +923,45 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "SuscripcionVista" : {
+        "properties" : {
+          "estado" : {
+            "enum" : [ "EN_PRUEBA", "VIGENTE", "EN_GRACIA", "GRATIS", "CANCELADA" ],
+            "type" : "string"
+          },
+          "fin" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "graciaHasta" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "periodo" : {
+            "enum" : [ "MENSUAL", "ANUAL" ],
+            "type" : [ "string", "null" ]
+          },
+          "plan" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "estado", "plan" ],
+        "type" : "object"
+      },
+      "Uso" : {
+        "properties" : {
+          "citasCreadas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "whatsappEnviados" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "citasCreadas", "whatsappEnviados" ],
         "type" : "object"
       },
       "Yo" : {
@@ -118,15 +982,27 @@
           "email" : {
             "type" : "string"
           },
+          "emailVerificado" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
           },
           "nombre" : {
             "type" : "string"
+          },
+          "permisos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "superadmin" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "apellido", "clinicas", "email", "id", "nombre" ],
+        "required" : [ "apellido", "clinicas", "email", "emailVerificado", "id", "nombre", "permisos", "superadmin" ],
         "type" : "object"
       }
     }
@@ -137,6 +1013,81 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/auditoria" : {
+      "get" : {
+        "operationId" : "verAuditoria",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaAuditoria"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auditoria-controller" ]
+      }
+    },
+    "/api/v1/auth/invitacion" : {
+      "post" : {
+        "operationId" : "verInvitacion",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Enlace"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detalle"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "registro-controller" ]
+      }
+    },
+    "/api/v1/auth/invitacion/aceptar" : {
+      "post" : {
+        "operationId" : "aceptarInvitacion",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Aceptacion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "registro-controller" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "operationId" : "login",
@@ -214,6 +1165,27 @@
         "tags" : [ "password-controller" ]
       }
     },
+    "/api/v1/auth/registro" : {
+      "post" : {
+        "operationId" : "registrar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Registro"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "registro-controller" ]
+      }
+    },
     "/api/v1/auth/renovar" : {
       "post" : {
         "operationId" : "renovar",
@@ -272,6 +1244,752 @@
           }
         },
         "tags" : [ "sesion-controller" ]
+      }
+    },
+    "/api/v1/auth/verificar" : {
+      "post" : {
+        "operationId" : "verificarEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Enlace"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "registro-controller" ]
+      }
+    },
+    "/api/v1/auth/verificar/reenviar" : {
+      "post" : {
+        "operationId" : "reenviarVerificacion",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "registro-controller" ]
+      }
+    },
+    "/api/v1/catalogos/especialidades" : {
+      "get" : {
+        "operationId" : "especialidades",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Especialidad"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "catalogo-controller" ]
+      }
+    },
+    "/api/v1/equipo" : {
+      "get" : {
+        "operationId" : "verEquipo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquipoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/invitaciones" : {
+      "post" : {
+        "operationId" : "invitar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InvitacionNueva"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/invitaciones/{id}" : {
+      "delete" : {
+        "operationId" : "anularInvitacion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/invitaciones/{id}/reenviar" : {
+      "post" : {
+        "operationId" : "reenviarInvitacion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/miembros/{id}/reactivar" : {
+      "post" : {
+        "operationId" : "reactivarMiembro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/miembros/{id}/roles" : {
+      "put" : {
+        "operationId" : "cambiarRoles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RolesNuevos"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/equipo/miembros/{id}/suspender" : {
+      "post" : {
+        "operationId" : "suspenderMiembro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/organizacion" : {
+      "get" : {
+        "operationId" : "datos",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DatosClinica"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarDatos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionClinica"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DatosClinica"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      }
+    },
+    "/api/v1/organizacion/direccion-web" : {
+      "put" : {
+        "operationId" : "cambiarDireccionWeb",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Direccion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DatosClinica"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      }
+    },
+    "/api/v1/organizacion/logo" : {
+      "delete" : {
+        "operationId" : "quitarLogo",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      },
+      "get" : {
+        "operationId" : "logo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarLogo",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "archivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "archivo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      }
+    },
+    "/api/v1/organizacion/reglas" : {
+      "get" : {
+        "operationId" : "reglas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Reglas"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarReglas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionReglas"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Reglas"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      }
+    },
+    "/api/v1/organizacion/situacion" : {
+      "get" : {
+        "operationId" : "situacion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SituacionClinica"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-clinica-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones" : {
+      "get" : {
+        "operationId" : "listarClinicas",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "texto",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "estado",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVA", "SUSPENDIDA", "CANCELADA" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "plan",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ciudad",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "especialidad",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "conPago",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaClinicas"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}" : {
+      "get" : {
+        "operationId" : "verClinica",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DetalleClinica"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/cambiar-plan" : {
+      "post" : {
+        "operationId" : "cambiarPlan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioPlan"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/extender-prueba" : {
+      "post" : {
+        "operationId" : "extenderPrueba",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Extension"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/comprobante" : {
+      "get" : {
+        "operationId" : "comprobante",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pagoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/confirmar" : {
+      "post" : {
+        "operationId" : "confirmarPago",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pagoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/rechazar" : {
+      "post" : {
+        "operationId" : "rechazarPago",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pagoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Motivo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/reactivar" : {
+      "post" : {
+        "operationId" : "reactivarClinica",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/plataforma/organizaciones/{id}/suspender" : {
+      "post" : {
+        "operationId" : "suspenderClinica",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Motivo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/suscripcion" : {
+      "get" : {
+        "operationId" : "miSuscripcion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MiSuscripcion"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "mi-plan-controller" ]
+      }
+    },
+    "/api/v1/suscripcion/pagos" : {
+      "post" : {
+        "operationId" : "registrarPago",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "archivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "datos" : {
+                    "$ref" : "#/components/schemas/PagoNuevo"
+                  }
+                },
+                "required" : [ "archivo", "datos" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "mi-plan-controller" ]
       }
     },
     "/api/v1/yo" : {

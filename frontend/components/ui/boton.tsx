@@ -9,6 +9,7 @@ const estilos = cva(
       tipo: {
         principal: "bg-marca text-white hover:bg-marca-fuerte",
         secundario: "border border-borde bg-white hover:bg-fondo",
+        peligro: "border-error/40 text-error border bg-white hover:bg-error-suave",
         enlace: "text-marca-fuerte px-0 underline-offset-4 hover:underline",
       },
       ancho: { completo: "w-full", auto: "" },

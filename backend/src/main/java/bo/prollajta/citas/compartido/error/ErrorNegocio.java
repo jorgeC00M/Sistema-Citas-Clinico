@@ -26,8 +26,25 @@ public class ErrorNegocio extends RuntimeException {
         return new ErrorNegocio(HttpStatus.NOT_FOUND, "NO_ENCONTRADO", "No encontrado.");
     }
 
+    /** Error de un solo campo del formulario. */
+    public static ErrorNegocio campo(String campo, String motivo) {
+        return new ErrorNegocio(HttpStatus.BAD_REQUEST, "DATOS_INVALIDOS", "Revisa los datos marcados.", Map.of(campo, motivo));
+    }
+
+    public static ErrorNegocio conflicto(String codigo, String mensaje) {
+        return new ErrorNegocio(HttpStatus.CONFLICT, codigo, mensaje);
+    }
+
+    public static ErrorNegocio regla(String codigo, String mensaje) {
+        return new ErrorNegocio(HttpStatus.UNPROCESSABLE_CONTENT, codigo, mensaje);
+    }
+
     public static ErrorNegocio sesionVencida() {
         return new ErrorNegocio(HttpStatus.UNAUTHORIZED, "SESION_VENCIDA", "Tu sesión venció. Vuelve a ingresar.");
+    }
+
+    public static ErrorNegocio enlaceVencido() {
+        return regla("ENLACE_VENCIDO", "El enlace ya se usó o venció. Pide uno nuevo.");
     }
 
     public static ErrorNegocio demasiadosIntentos() {

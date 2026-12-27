@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { elegir, salir, useYo } from "@/lib/api/generado";
+import { elegir, salir, useLogin, useYo } from "@/lib/api/generado";
 import { ErrorApi } from "@/lib/api/pedir";
 import { guardarToken, olvidarSesion, recordarClinica } from "@/lib/sesion";
 
@@ -18,6 +18,29 @@ export function useSesion() {
   }, [sinSesion, router]);
 
   return { yo: yo.data, error: sinSesion ? null : yo.error, reintentar: () => yo.refetch() };
+}
+
+/** Ingresa y abre la pantalla indicada. */
+export function useEntrar(destino: string) {
+  const router = useRouter();
+  const consultas = useQueryClient();
+  return useLogin({
+    mutation: {
+      onSuccess: (acceso) => {
+        consultas.clear();
+        recordarClinica(null);
+        guardarToken(acceso.token);
+        router.replace(destino);
+      },
+    },
+  });
+}
+
+/** La clínica activa y lo que la persona puede hacer en ella. Solo dentro del panel, que ya cargó la sesión. */
+export function useClinicaActiva() {
+  const { yo } = useSesion();
+  const clinica = yo?.clinicas.find((c) => c.id === yo.clinicaActivaId);
+  return { yo, clinica, zona: clinica?.zonaHoraria, puede: (permiso: string) => !!yo?.permisos.includes(permiso) };
 }
 
 export function useAccionesSesion() {

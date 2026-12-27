@@ -34,14 +34,44 @@ class AislamientoTest extends PruebaIntegracion {
      * Cómo se prueba el aislamiento de cada endpoint (CP-AIS-02). Un endpoint nuevo hace fallar la prueba hasta que se
      * agregue aquí, junto con su prueba de acceso a datos de otra clínica.
      */
-    private static final Map<String, String> ENDPOINTS = Map.of(
-            "/api/v1/auth/login", "sin datos de clínicas",
-            "/api/v1/auth/renovar", "SesionTest.renovarPidiendoUnaClinicaAjenaNoDaAcceso",
-            "/api/v1/auth/salir", "sin datos de clínicas",
-            "/api/v1/auth/recuperar", "sin datos de clínicas",
-            "/api/v1/auth/restablecer", "sin datos de clínicas",
-            "/api/v1/auth/organizacion", "AislamientoTest.elegirUnaClinicaAjenaResponde404",
-            "/api/v1/yo", "AislamientoTest.yoSoloMuestraLasPropias");
+    private static final Map<String, String> ENDPOINTS = Map.ofEntries(
+            Map.entry("/api/v1/auth/login", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/renovar", "SesionTest.renovarPidiendoUnaClinicaAjenaNoDaAcceso"),
+            Map.entry("/api/v1/auth/salir", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/recuperar", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/restablecer", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/organizacion", "AislamientoTest.elegirUnaClinicaAjenaResponde404"),
+            Map.entry("/api/v1/yo", "AislamientoTest.yoSoloMuestraLasPropias"),
+            Map.entry("/api/v1/auth/registro", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/verificar", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/verificar/reenviar", "sin datos de clínicas"),
+            Map.entry("/api/v1/auth/invitacion", "el enlace es el permiso: EquipoTest"),
+            Map.entry("/api/v1/auth/invitacion/aceptar", "el enlace es el permiso: EquipoTest"),
+            Map.entry("/api/v1/catalogos/especialidades", "catálogo público"),
+            Map.entry("/api/v1/organizacion", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/organizacion/situacion", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/organizacion/direccion-web", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/organizacion/logo", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/organizacion/reglas", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/suscripcion", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/suscripcion/pagos", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/auditoria", "AislamientoTest.cadaClinicaVeSoloSuEquipoYSuAuditoria"),
+            Map.entry("/api/v1/equipo", "AislamientoTest.cadaClinicaVeSoloSuEquipoYSuAuditoria"),
+            Map.entry("/api/v1/equipo/invitaciones", "sin identificadores: usa la clínica de la sesión"),
+            Map.entry("/api/v1/equipo/invitaciones/{id}/reenviar", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/equipo/invitaciones/{id}", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/equipo/miembros/{id}/roles", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/equipo/miembros/{id}/suspender", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/equipo/miembros/{id}/reactivar", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/plataforma/organizaciones", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/comprobante", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/confirmar", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/rechazar", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/extender-prueba", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/cambiar-plan", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/suspender", "solo superadministrador: PermisosTest"),
+            Map.entry("/api/v1/plataforma/organizaciones/{id}/reactivar", "solo superadministrador: PermisosTest"));
 
     @Autowired private JdbcClient db;
     @Autowired private Transacciones transacciones;
@@ -73,6 +103,39 @@ class AislamientoTest extends PruebaIntegracion {
     @Test
     void yoSoloMuestraLasPropias() {
         assertThat(entrar(crearUsuario(CLINICA_A)).get("/api/v1/yo").cruda().body()).doesNotContain(CLINICA_B.toString());
+    }
+
+    @Test
+    void cadaClinicaVeSoloSuEquipoYSuAuditoria() {
+        Persona ajena = crearMiembro(CLINICA_B, "ADMIN");
+        UUID enB = registrar(CLINICA_B);
+        Navegador admin = entrar(crearMiembro(CLINICA_A, "ADMIN"));
+
+        assertThat(admin.get("/api/v1/equipo").cruda().body()).contains("carla@sonrisas.test").doesNotContain(ajena.email(), "mario@drlopez.test");
+        var ids = superusuario().sql("select id from auditoria where organizacion_id = ?").param(CLINICA_B).query(UUID.class).list();
+        assertThat(ids).isNotEmpty();
+        assertThat(admin.get("/api/v1/auditoria").cruda().body()).doesNotContain(ids.stream().map(UUID::toString).toArray(String[]::new));
+        assertThat(enB).isNotNull();
+    }
+
+    @Test
+    void nadieGestionaElEquipoDeOtraClinica() {
+        Persona victima = crearMiembro(CLINICA_B, "RECEPCION");
+        Navegador adminB = entrar(crearMiembro(CLINICA_B, "ADMIN"));
+        String email = UUID.randomUUID() + "@prueba.test";
+        assertThat(adminB.post("/api/v1/equipo/invitaciones", Map.of("email", email, "roles", List.of("RECEPCION"))).estado()).isEqualTo(201);
+        UUID invitacion = superusuario().sql("select id from invitacion where email = ?::citext").param(email).query(UUID.class).single();
+        UUID miembro = superusuario().sql("select id from membresia where usuario_id = ?").param(victima.id()).query(UUID.class).single();
+
+        Navegador intruso = entrar(crearMiembro(CLINICA_A, "ADMIN"));
+        assertThat(List.of(
+                intruso.post("/api/v1/equipo/invitaciones/" + invitacion + "/reenviar", Map.of()),
+                intruso.delete("/api/v1/equipo/invitaciones/" + invitacion),
+                intruso.put("/api/v1/equipo/miembros/" + miembro + "/roles", Map.of("roles", List.of("ADMIN"))),
+                intruso.post("/api/v1/equipo/miembros/" + miembro + "/suspender", Map.of()),
+                intruso.post("/api/v1/equipo/miembros/" + miembro + "/reactivar", Map.of())))
+                .allSatisfy(r -> assertThat(r.estado()).isEqualTo(404));
+        assertThat(entrar(victima).get("/api/v1/yo").estado()).isEqualTo(200);
     }
 
     @Test
@@ -147,7 +210,7 @@ class AislamientoTest extends PruebaIntegracion {
                   and not exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'organizacion_id')
                 """).query(String.class).list())
                 .containsExactlyInAnyOrder("organizacion", "usuario", "sesion", "sesion_token", "recuperacion_password",
-                        "scheduled_tasks", "flyway_schema_history");
+                        "verificacion_email", "especialidad", "plan", "plan_funcion", "scheduled_tasks", "flyway_schema_history");
     }
 
     @Test

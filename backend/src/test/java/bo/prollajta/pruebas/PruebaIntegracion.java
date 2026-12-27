@@ -2,7 +2,12 @@ package bo.prollajta.pruebas;
 
 import bo.prollajta.citas.CitasApplication;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,6 +92,43 @@ public abstract class PruebaIntegracion {
                     .params(id, clinica).update();
         }
         return new Persona(id, email);
+    }
+
+    /** @param roles por ejemplo "ADMIN,PROFESIONAL" */
+    protected Persona crearMiembro(UUID clinica, String roles) {
+        Persona persona = crearUsuario();
+        superusuario().sql("insert into membresia (usuario_id, organizacion_id, roles, estado) values (?, ?, string_to_array(?, ','), 'ACTIVO')")
+                .params(persona.id(), clinica, roles).update();
+        return persona;
+    }
+
+    /** Clínica propia de la prueba, para cambiar su estado sin afectar a las demás. */
+    protected UUID crearClinica(String plan, String estado, Duration vence) {
+        UUID id = UUID.randomUUID();
+        superusuario().sql("insert into organizacion (id, nombre, slug, tipo, perfil, especialidad, ciudad, telefono, email) values (?, 'Clínica de prueba', ?, 'CLINICA', 'MEDICO', 'PEDIATRIA', 'Oruro', '+59171234567', ?)")
+                .params(id, "c-" + id, correoDe(id)).update();
+        superusuario().sql("insert into configuracion_organizacion (organizacion_id) values (?)").param(id).update();
+        superusuario().sql("insert into suscripcion (organizacion_id, plan, estado, inicio, fin) values (?, ?, ?, now(), ?)")
+                .params(id, plan, estado, vence == null ? null : OffsetDateTime.now().plus(vence)).update();
+        return id;
+    }
+
+    protected static String correoDe(UUID clinica) {
+        return "clinica-" + clinica + "@prueba.test";
+    }
+
+    protected Navegador entrarComoSoporte() {
+        Navegador navegador = navegador();
+        if (navegador.login("soporte@prollajta.test", "prueba-local-2027").estado() != 200) {
+            throw new AssertionError("No se pudo entrar como superadministrador");
+        }
+        return navegador;
+    }
+
+    protected static <T> List<T> aLaVez(List<Callable<T>> tareas) throws Exception {
+        try (var hilos = Executors.newVirtualThreadPerTaskExecutor()) {
+            return hilos.invokeAll(tareas).stream().map(f -> f.resultNow()).toList();
+        }
     }
 
     protected Navegador entrar(Persona persona) {
