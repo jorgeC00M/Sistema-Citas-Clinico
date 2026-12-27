@@ -46,6 +46,24 @@ class RegistroTest extends PruebaIntegracion {
         assertThat(navegador().post("/api/v1/auth/verificar", Map.of("token", enlace)).codigo()).isEqualTo("ENLACE_VENCIDO");
     }
 
+    /** D-50. */
+    @Test
+    void unaClinicaPruebaConVariosProfesionalesYUnConsultorioConUno() {
+        for (String tipo : List.of("CLINICA", "CONSULTORIO")) {
+            String email = UUID.randomUUID() + "@prueba.test";
+            var alta = datos(email);
+            alta.put("tipo", tipo);
+            navegador().post("/api/v1/auth/registro", alta);
+            Navegador duenio = navegador();
+            duenio.login(email, PASSWORD);
+            for (int i = 0; i < 2; i++) {
+                var invitacion = duenio.post("/api/v1/equipo/invitaciones",
+                        Map.of("email", UUID.randomUUID() + "@prueba.test", "roles", List.of("PROFESIONAL")));
+                assertThat(invitacion.estado()).as(tipo).isEqualTo(tipo.equals("CLINICA") ? 201 : 422);
+            }
+        }
+    }
+
     @Test
     void dosClinicasConElMismoNombreTienenDireccionesDistintas() throws Exception {
         String uno = UUID.randomUUID() + "@prueba.test";

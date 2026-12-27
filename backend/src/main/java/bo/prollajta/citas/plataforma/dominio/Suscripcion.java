@@ -1,6 +1,7 @@
 package bo.prollajta.citas.plataforma.dominio;
 
 import bo.prollajta.citas.compartido.error.ErrorNegocio;
+import bo.prollajta.citas.plataforma.Organizaciones.Tipo;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -21,15 +22,15 @@ public record Suscripcion(UUID organizacionId, String plan, Periodo periodo, Est
     public enum Estado { EN_PRUEBA, VIGENTE, EN_GRACIA, GRATIS, CANCELADA }
 
     public static final String PLAN_GRATIS = "GRATIS";
-    public static final String PLAN_DE_PRUEBA = "PROFESIONAL";
     static final Duration PRUEBA = Duration.ofDays(30);
     static final Duration GRACIA = Duration.ofDays(7);
     /** Cuánto se espera de más si la clínica ya pagó y falta que revisemos su comprobante. */
     static final Duration PAUSA_POR_REVISION = Duration.ofHours(72);
     private static final List<Integer> AVISOS = List.of(0, 1, 3, 7);
 
-    public static Suscripcion prueba(UUID organizacionId, Instant ahora) {
-        return new Suscripcion(organizacionId, PLAN_DE_PRUEBA, null, Estado.EN_PRUEBA, ahora, ahora.plus(PRUEBA), null, null);
+    /** Una clínica prueba el plan que admite varios profesionales (D-50). */
+    public static Suscripcion prueba(UUID organizacionId, Tipo tipo, Instant ahora) {
+        return new Suscripcion(organizacionId, tipo == Tipo.CLINICA ? "CLINICA" : "PROFESIONAL", null, Estado.EN_PRUEBA, ahora, ahora.plus(PRUEBA), null, null);
     }
 
     /** Aplica lo que haya vencido. Si la tarea estuvo días sin correr, da todos los pasos pendientes. */

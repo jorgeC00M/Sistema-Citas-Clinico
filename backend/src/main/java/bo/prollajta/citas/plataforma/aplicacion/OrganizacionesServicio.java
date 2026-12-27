@@ -45,7 +45,7 @@ class OrganizacionesServicio implements Organizaciones {
         clinicas.crear(new Clinica(id, datos.nombre(), slugLibre(datos.nombre()), datos.tipo(), perfil, datos.especialidad(),
                 datos.ciudad(), datos.telefono(), datos.email(), null, null, perfil.modulosIniciales(), null, null,
                 Clinica.Estado.ACTIVA, null, null, null, ahora, 1));
-        suscripciones.guardar(Suscripcion.prueba(id, ahora));
+        suscripciones.guardar(Suscripcion.prueba(id, datos.tipo(), ahora));
     }
 
     private String slugLibre(String nombre) {

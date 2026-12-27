@@ -59,6 +59,7 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | D-47 | **Logos y comprobantes se guardan en PostgreSQL** (hasta 5 MB) mientras no exista el almacenamiento de archivos de M3 (27/12/2026) | Son pocos y pequeños, quedan aislados por RLS y entran en los respaldos sin otro servicio que pagar | Adelantar a M1 el almacenamiento S3 |
 | D-48 | **El superadministrador se asigna solo en la base**, y el sistema no tiene permiso para hacerlo (27/12/2026) | Ni un error ni una cuenta robada pueden crear otro superadministrador | Pantalla para nombrarlos |
 | D-49 | **El acceso de soporte y el de una clínica nunca se mezclan**: el superadmin entra sin clínica activa (27/12/2026) | Cada acción queda claramente como de soporte en la auditoría de la clínica | Un token con ambos permisos |
+| D-50 | **Las clínicas prueban el plan Clínica**; los consultorios, el Profesional (27/12/2026) | Con el Profesional solo cabe un profesional y no podrían probar el sistema con su equipo | Prueba del plan Profesional para todos |
 
 > Para cambiar una decisión, agregar una fila nueva "D-xx reemplaza a D-yy" con fecha y motivo; no borrar la anterior.
 
@@ -88,7 +89,6 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | P-20 | **Segundo proveedor** para respaldos externos y réplica futura | Técnico | M0 | Distinto al del VPS y al de los archivos (ROB-07, ROB-12) |
 | P-21 | **Calendario con columnas por profesional** | Técnico | M4 | Esa vista de FullCalendar es de pago (*Premium*). Opciones: comprar la licencia, usar react-big-calendar (MIT) o empezar con la agenda de un profesional a la vez |
 | P-22 | **Memoria disponible en el VPS actual** con los otros proyectos funcionando | Dueño | Piloto | Ejecutar `free -h` y ver *available*: se necesitan 2 GB |
-| P-24 | **La prueba gratuita incluye 1 solo profesional** (es la del plan Profesional). Una clínica con varios no puede invitarlos hasta pagar el plan Clínica o que soporte se lo cambie. ¿Dar a las clínicas la prueba del plan Clínica? | Dueño del producto | Piloto | Hoy funciona como dice `02` §3 |
 | P-23 | ¿Son adecuados los plazos propuestos? 7 días para corregir, 24 h para responder, 3 h antes de la cita, 24 h para el comprobante | Dueño + piloto | Piloto | Son valores iniciales. Los dos de respuesta ya son configurables por clínica (`02` §5) |
 
 ## 3. Riesgos

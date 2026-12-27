@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.prollajta.citas.compartido.error.ErrorNegocio;
+import bo.prollajta.citas.plataforma.Organizaciones.Tipo;
 import bo.prollajta.citas.plataforma.dominio.Periodo;
 import bo.prollajta.citas.plataforma.dominio.Suscripcion;
 import bo.prollajta.citas.plataforma.dominio.Suscripcion.Estado;
@@ -24,7 +25,7 @@ class SuscripcionTest {
     }
 
     private static Suscripcion prueba() {
-        return Suscripcion.prueba(UUID.randomUUID(), HOY);
+        return Suscripcion.prueba(UUID.randomUUID(), Tipo.CONSULTORIO, HOY);
     }
 
     private static Suscripcion vigente() {

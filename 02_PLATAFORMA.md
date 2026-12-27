@@ -110,7 +110,7 @@ La **organización** solo dice si puede operar. Todo lo relativo al plan, la pru
 | Odontograma | — | ✓ | ✓ |
 | Soporte | email | WhatsApp | WhatsApp prioritario |
 
-Prueba gratuita: **30 días del plan Profesional** al registrarse. Al terminar, pasa a Gratis si no paga (no se bloquea ni se pierden datos).
+Prueba gratuita: **30 días** al registrarse: una clínica prueba el plan Clínica y un consultorio, el Profesional (D-50). Al terminar, pasa a Gratis si no paga (no se bloquea ni se pierden datos).
 
 Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, LISTA_ESPERA, CAJA, REPORTES_AVANZADOS, RECURSOS, MULTISEDE, ODONTOGRAMA, COMISIONES, API_EXTERNA`.
 
