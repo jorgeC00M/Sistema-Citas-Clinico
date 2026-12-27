@@ -10,6 +10,9 @@ const BASE = "/panel/configuracion";
 const s = t.configuracion.secciones;
 const secciones = [
   [BASE, s.clinica],
+  [`${BASE}/sedes`, s.sedes],
+  [`${BASE}/servicios`, s.servicios],
+  [`${BASE}/feriados`, s.feriados],
   [`${BASE}/equipo`, s.equipo],
   [`${BASE}/reservas`, s.reservas],
   [`${BASE}/plan`, s.plan],

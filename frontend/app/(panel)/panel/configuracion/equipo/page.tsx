@@ -1,27 +1,27 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Aviso, AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
-import { Campo, Grupo, Opcion } from "@/components/ui/campo";
+import { Campo, Grupo, Opcion, Seleccion } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
+import { Pie } from "@/components/ui/pie";
 import { Etiqueta, Tarjeta } from "@/components/ui/tarjeta";
 import {
-  getVerEquipoQueryKey,
-  getYoQueryKey,
   type InvitacionNueva,
   type InvitacionVista,
   type MiembroVista,
   useAnularInvitacion,
   useCambiarRoles,
   useInvitar,
+  useProfesionales,
   useReactivarMiembro,
   useReenviarInvitacion,
   useSuspenderMiembro,
   useVerEquipo,
 } from "@/lib/api/generado";
+import { useAlGuardar } from "@/lib/al-guardar";
 import { fecha } from "@/lib/formato";
 import { campos, erroresDe } from "@/lib/formulario";
 import { useClinicaActiva } from "@/lib/usar-sesion";
@@ -31,24 +31,11 @@ const e = t.equipo;
 const ROLES = ["ADMIN", "PROFESIONAL", "RECEPCION"] as const;
 type Abierto = { tipo: "invitar" } | { tipo: "roles" | "suspender"; miembro: MiembroVista } | null;
 
-function useAlTerminar(despues?: () => void) {
-  const consultas = useQueryClient();
-  return {
-    mutation: {
-      onSuccess: async () => {
-        await consultas.invalidateQueries({ queryKey: getVerEquipoQueryKey() });
-        void consultas.invalidateQueries({ queryKey: getYoQueryKey() });
-        despues?.();
-      },
-    },
-  };
-}
-
 export default function PaginaEquipo() {
   const { data, error } = useVerEquipo();
   const [abierto, setAbierto] = useState<Abierto>(null);
   const [enviada, setEnviada] = useState(false);
-  const reactivar = useReactivarMiembro(useAlTerminar());
+  const reactivar = useReactivarMiembro(useAlGuardar());
   const cerrar = () => setAbierto(null);
   if (error) return <AvisoError>{error.message}</AvisoError>;
   if (!data) return <p className="text-tenue">{t.cargando}</p>;
@@ -109,8 +96,8 @@ export default function PaginaEquipo() {
 
 function Pendientes({ invitaciones }: { invitaciones: InvitacionVista[] }) {
   const { zona } = useClinicaActiva();
-  const reenviar = useReenviarInvitacion(useAlTerminar());
-  const anular = useAnularInvitacion(useAlTerminar());
+  const reenviar = useReenviarInvitacion(useAlGuardar());
+  const anular = useAnularInvitacion(useAlGuardar());
   const error = reenviar.error ?? anular.error;
   const ocupado = reenviar.isPending || anular.isPending;
   return (
@@ -142,13 +129,29 @@ function Pendientes({ invitaciones }: { invitaciones: InvitacionVista[] }) {
 }
 
 function Invitar({ cerrar, alInvitar }: { cerrar: () => void; alInvitar: () => void }) {
-  const form = useForm<InvitacionNueva>({ defaultValues: { email: "", roles: [] } });
-  const invitar = useInvitar(useAlTerminar(alInvitar));
+  const form = useForm<InvitacionNueva>({ defaultValues: { email: "", roles: [], profesionalId: "", nombreProfesional: "" } });
+  const libres = useProfesionales().data?.profesionales.filter((p) => !p.tieneUsuario && p.activo) ?? [];
+  const [roles, profesionalId] = useWatch({ control: form.control, name: ["roles", "profesionalId"] });
+  const campo = campos(form, null);
+  const invitar = useInvitar(useAlGuardar(alInvitar));
   return (
     <Dialogo titulo={e.invitar} alCerrar={cerrar}>
-      <form noValidate className="space-y-4" onSubmit={form.handleSubmit((d) => invitar.mutate({ data: d }))}>
+      <form noValidate className="space-y-4" onSubmit={form.handleSubmit((d) => invitar.mutate({ data: { ...d, profesionalId: d.profesionalId || null } }))}>
         <Campo etiqueta={e.email} type="email" autoComplete="off" {...campos(form, invitar.error)("email")} />
         <Roles registro={form.register("roles")} error={erroresDe(invitar.error).roles} />
+        {roles.includes("PROFESIONAL") && libres.length > 0 && (
+          <Seleccion etiqueta={e.agenda} {...campo("profesionalId")} error={erroresDe(invitar.error).profesionalId}>
+            <option value="">{e.agendaNueva}</option>
+            {libres.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nombrePublico}
+              </option>
+            ))}
+          </Seleccion>
+        )}
+        {roles.includes("PROFESIONAL") && !profesionalId && (
+          <Campo etiqueta={e.nombreProfesional} ayuda={e.ayudaNombre} {...campo("nombreProfesional")} error={erroresDe(invitar.error).nombreProfesional} />
+        )}
         <Pie error={invitar.error} ocupado={invitar.isPending} texto={e.enviar} cerrar={cerrar} />
       </form>
     </Dialogo>
@@ -157,7 +160,7 @@ function Invitar({ cerrar, alInvitar }: { cerrar: () => void; alInvitar: () => v
 
 function CambiarRoles({ miembro, cerrar }: { miembro: MiembroVista; cerrar: () => void }) {
   const form = useForm({ defaultValues: { roles: miembro.roles } });
-  const cambiar = useCambiarRoles(useAlTerminar(cerrar));
+  const cambiar = useCambiarRoles(useAlGuardar(cerrar));
   return (
     <Dialogo titulo={miembro.nombre} alCerrar={cerrar}>
       <form noValidate className="space-y-4" onSubmit={form.handleSubmit((d) => cambiar.mutate({ id: miembro.id, data: d }))}>
@@ -169,7 +172,7 @@ function CambiarRoles({ miembro, cerrar }: { miembro: MiembroVista; cerrar: () =
 }
 
 function Suspender({ miembro, cerrar }: { miembro: MiembroVista; cerrar: () => void }) {
-  const suspender = useSuspenderMiembro(useAlTerminar(cerrar));
+  const suspender = useSuspenderMiembro(useAlGuardar(cerrar));
   return (
     <Dialogo titulo={`${e.suspender}: ${miembro.nombre}`} alCerrar={cerrar}>
       <form
@@ -180,6 +183,7 @@ function Suspender({ miembro, cerrar }: { miembro: MiembroVista; cerrar: () => v
         }}
       >
         <p>{e.confirmarSuspender}</p>
+        {miembro.roles.includes("PROFESIONAL") && <p>{e.sigueAgenda}</p>}
         <Pie error={suspender.error} ocupado={suspender.isPending} texto={e.suspender} cerrar={cerrar} />
       </form>
     </Dialogo>
@@ -193,21 +197,5 @@ function Roles({ registro, error }: { registro: React.ComponentProps<"input">; e
         <Opcion key={r} value={r} etiqueta={t.roles[r]} ayuda={e.ayudaRoles[r]} {...registro} />
       ))}
     </Grupo>
-  );
-}
-
-function Pie(p: { error: Error | null; ocupado: boolean; texto: string; cerrar: () => void }) {
-  return (
-    <>
-      {p.error && Object.keys(erroresDe(p.error)).length === 0 && <AvisoError>{p.error.message}</AvisoError>}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Boton type="button" tipo="secundario" onClick={p.cerrar}>
-          {t.cancelar}
-        </Boton>
-        <Boton type="submit" disabled={p.ocupado}>
-          {p.texto}
-        </Boton>
-      </div>
-    </>
   );
 }

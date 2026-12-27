@@ -149,15 +149,15 @@ Funciones (enum `funcion`): `RESERVA_ONLINE, MARCA_PROPIA, WHATSAPP, PAGOS_QR, L
 ### Cancelación
 - **PLT-17** El dueño puede cancelar la cuenta: se mantiene acceso de solo lectura 90 días y puede exportar todo (pacientes CSV, citas CSV, fichas PDF). Luego los datos se archivan cifrados según el plazo de conservación clínico y se eliminan los datos de agenda. Durante esos 90 días el dueño puede reactivarla.
 
-### Qué se construyó en M1 y qué espera a otro módulo
+### Qué falta y dónde llega
 
 | Requisito | Falta | Llega en |
 |---|---|---|
 | PLT-02 | Impedir publicar la página sin email verificado | M5 (hoy solo avisa) |
-| PLT-03 | Paso 1: dirección y mapa, que son de la sede. Pasos 2 a 5 | M2 y M5 |
+| PLT-03 | Paso 5: publicar. Los pasos 1 a 4 están hechos; el 1 se divide en dos pantallas (clínica y sede) | M5 |
 | PLT-04 | Que la dirección anterior redirija (ya queda guardada) | M5 |
 | PLT-06 | Confirmación automática por la pasarela QR | M7 (P-03) |
-| PLT-08 | Elegir qué profesionales siguen activos al bajar de plan | M2 |
+| PLT-08 | Si no elige, seguir con quien tenga más citas futuras (hoy, los más antiguos) | M4 |
 | PLT-12 y `02` §7 | Que la suspensión bloquee reservas, citas y pacientes nuevos (hoy bloquea personal) | M3 a M5 |
 
 **Reglas que se precisaron al construir:** el monto del pago lo pone el sistema según el plan. Con el plan al día solo se renueva el mismo; otro plan lo cambia el superadmin. Quien paga durante la prueba o antes de vencer no pierde los días que le quedan. Quien renueva en la gracia no la gana gratis: el nuevo periodo empieza cuando venció el anterior. Las 72 h de pausa se cuentan desde que debía bajar a Gratis.

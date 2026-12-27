@@ -54,6 +54,7 @@ public abstract class PruebaIntegracion {
     @DynamicPropertySource
     static void conexion(DynamicPropertyRegistry propiedades) {
         propiedades.add("SPRING_DATASOURCE_URL", BD::getJdbcUrl);
+        propiedades.add("app.acceso.ingresos-por-ip", () -> 30); // El de producción; en desarrollo es más alto.
     }
 
     @LocalServerPort
@@ -108,6 +109,7 @@ public abstract class PruebaIntegracion {
         superusuario().sql("insert into organizacion (id, nombre, slug, tipo, perfil, especialidad, ciudad, telefono, email) values (?, 'Clínica de prueba', ?, 'CLINICA', 'MEDICO', 'PEDIATRIA', 'Oruro', '+59171234567', ?)")
                 .params(id, "c-" + id, correoDe(id)).update();
         superusuario().sql("insert into configuracion_organizacion (organizacion_id) values (?)").param(id).update();
+        superusuario().sql("insert into sede (id, organizacion_id, nombre, ciudad, departamento) values (uuidv7(), ?, 'Sede principal', 'Oruro', 'ORURO')").param(id).update();
         superusuario().sql("insert into suscripcion (organizacion_id, plan, estado, inicio, fin) values (?, ?, ?, now(), ?)")
                 .params(id, plan, estado, vence == null ? null : OffsetDateTime.now().plus(vence)).update();
         return id;

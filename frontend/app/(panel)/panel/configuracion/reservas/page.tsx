@@ -42,6 +42,7 @@ const NUMEROS = [
   "cancelacionMinimaHoras",
   "maxReprogramaciones",
   "bloqueoTrasInasistencias",
+  "trasladoMinimoMin",
 ] as const;
 
 function Formulario({ reglas, alGuardar }: { reglas: Reglas; alGuardar: () => void }) {
@@ -95,10 +96,15 @@ function Formulario({ reglas, alGuardar }: { reglas: Reglas; alGuardar: () => vo
             <option value="EXIGIR_ADELANTO">{r.EXIGIR_ADELANTO}</option>
             <option value="BLOQUEAR_ONLINE">{r.BLOQUEAR_ONLINE}</option>
           </Seleccion>
+        </div>
+      </Tarjeta>
+      <Tarjeta titulo={r.agenda}>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <Seleccion etiqueta={r.hora} {...campo("formatoHora")}>
             <option value="H24">{r.H24}</option>
             <option value="H12">{r.H12}</option>
           </Seleccion>
+          <Campo etiqueta={r.traslado} ayuda={r.ayudaTraslado} {...numero} {...campo("trasladoMinimoMin")} />
         </div>
       </Tarjeta>
       {guardar.error && Object.keys(erroresDe(guardar.error)).length === 0 && <AvisoError>{guardar.error.message}</AvisoError>}

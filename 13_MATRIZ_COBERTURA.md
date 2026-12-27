@@ -31,7 +31,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-12 | Saber **cómo va el consultorio** (ocupación, faltas, ingresos) | OPE-08, PAG-16..19, PLT-14 | Piloto, M7, Lanzamiento, M8 | ⬜ |
 | N-13 | Funciones propias de **odontología** (odontograma, plan de tratamiento, controles) | PAC-18..23, PAG-11 | M8 | ⬜ |
 | N-14 | Pacientes de **urgencia / sobreturnos** | AGE-09, AGE-08 | M4 | ⬜ |
-| N-15 | **Vacaciones e imprevistos** sin caos | PRO-16, PRO-19, AGE-17, OPE-01 (retraso) | M2, M4, M8 | ⬜ |
+| N-15 | **Vacaciones e imprevistos** sin caos | PRO-16, PRO-19, AGE-17, OPE-01 (retraso) | M2, M4, M8 | 🟨 |
 | N-16 | **Varios profesionales, sedes y recursos** (clínicas) | PRO-05..06, USR-11..16, AGE-01 (cualquier profesional), PAG-19 | M1, M2, M3, M4, M8 | 🟨 |
 | N-17 | **No pagar mensajes** que no se leen | NOT-01, NOT-09, NOT-13, PLT-09 | M6 | ⬜ |
 | N-18 | No perder el **descanso** respondiendo mensajes de noche | RES-01..13 (24/7 sin intervención), NOT-05, RES-21 | M5, M6, M7, M8 | ⬜ |
@@ -45,7 +45,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | N-22 | **No crear cuenta** ni recordar contraseñas | USR-08..09, D-05 | M5 | ⬜ |
 | N-23 | Recibir **recordatorios** | NOT-03..05 | M6 | ⬜ |
 | N-24 | **Reprogramar o cancelar** fácilmente | RES-11..13, AGE-15, NOT-06 | M5, M6 | ⬜ |
-| N-25 | Ver **precio, dirección, cómo llegar e instrucciones** antes de ir | RES-08, RES-14..15, PRO-05, PRO-12 | M2, M5 | ⬜ |
+| N-25 | Ver **precio, dirección, cómo llegar e instrucciones** antes de ir | RES-08, RES-14..15, PRO-05, PRO-12 | M2, M5 | 🟨 |
 | N-26 | Reservar **para un familiar** (hijos, padres) | PAC-04..05, RES-05 | M3, M5 | ⬜ |
 | N-27 | Ser avisado si **se libera un horario antes** | AGE-22..25 | M8 | ⬜ |
 | N-28 | Elegir profesional con **información confiable** | RES-15, RES-19..20 | M5, M8 | ⬜ |
@@ -56,7 +56,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho. Se actualiza al cerrar cada
 | # | Necesidad | Requisitos | Paso | Estado |
 |---|---|---|---|---|
 | N-30 | Documento **CI con complemento y expedido** | `01` §2, PAC-01 | M3 | ⬜ |
-| N-31 | **Feriados** nacionales y departamentales | PRO-17, PLT-15 | M2, Lanzamiento | ⬜ |
+| N-31 | **Feriados** nacionales y departamentales | PRO-17, PLT-15 | M2, Lanzamiento | 🟨 |
 | N-32 | Teléfonos **+591**, moneda **Bs**, zona `America/La_Paz` | `01` §2, D-08, D-09 | M0 | 🟨 |
 | N-33 | Pago por **QR interbancario** | PAG-01..05, D-11 | M7 | ⬜ |
 | N-34 | Confidencialidad del **expediente clínico** (Ley 3131) | TRV-13, PAC-13, D-12, D-13, P-07 | M3 | ⬜ |

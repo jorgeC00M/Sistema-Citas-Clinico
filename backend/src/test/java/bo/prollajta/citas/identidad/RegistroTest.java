@@ -56,9 +56,11 @@ class RegistroTest extends PruebaIntegracion {
             navegador().post("/api/v1/auth/registro", alta);
             Navegador duenio = navegador();
             duenio.login(email, PASSWORD);
+            assertThat(duenio.get("/api/v1/sedes").cuerpo().at("/0/departamento").asString()).isEqualTo("COCHABAMBA");
+            assertThat(duenio.get("/api/v1/profesionales").cuerpo().get("profesionales").size()).isEqualTo(tipo.equals("CLINICA") ? 0 : 1);
             for (int i = 0; i < 2; i++) {
                 var invitacion = duenio.post("/api/v1/equipo/invitaciones",
-                        Map.of("email", UUID.randomUUID() + "@prueba.test", "roles", List.of("PROFESIONAL")));
+                        Map.of("email", UUID.randomUUID() + "@prueba.test", "roles", List.of("PROFESIONAL"), "nombreProfesional", "Dr. Nuevo"));
                 assertThat(invitacion.estado()).as(tipo).isEqualTo(tipo.equals("CLINICA") ? 201 : 422);
             }
         }

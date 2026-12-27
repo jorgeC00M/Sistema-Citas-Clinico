@@ -2,6 +2,7 @@ package bo.prollajta.citas.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.prollajta.citas.profesionales.ProfesionalesTest;
 import bo.prollajta.pruebas.Navegador;
 import bo.prollajta.pruebas.PruebaIntegracion;
 import java.time.Duration;
@@ -39,6 +40,23 @@ class PermisosTest extends PruebaIntegracion {
                 "DELETE /api/v1/equipo/invitaciones/{id}", "PUT /api/v1/equipo/miembros/{id}/roles",
                 "POST /api/v1/equipo/miembros/{id}/suspender", "POST /api/v1/equipo/miembros/{id}/reactivar")) {
             MATRIZ.put(soloAdmin, Set.of(ADMIN));
+        }
+        for (String equipo : List.of("GET /sedes", "GET /profesionales", "GET /profesionales/{id}", "GET /profesionales/{id}/foto",
+                "GET /servicios", "GET /profesionales/{id}/servicios", "GET /feriados", "GET /profesionales/{id}/horario-semanal",
+                "GET /profesionales/{id}/excepciones", "POST /profesionales/{id}/excepciones",
+                "DELETE /profesionales/{id}/excepciones/{excepcionId}", "GET /profesionales/{id}/disponibilidad-efectiva")) {
+            MATRIZ.put(equipo.replace(" ", " /api/v1"), EQUIPO);
+        }
+        for (String quienAtiende : List.of("PUT /{id}", "PUT /{id}/foto", "DELETE /{id}/foto", "PUT /{id}/horario-semanal",
+                "DELETE /{id}/horario-semanal/{desde}")) {
+            MATRIZ.put(quienAtiende.replace(" ", " /api/v1/profesionales"), Set.of(ADMIN, PROFESIONAL));
+        }
+        for (String soloAdmin : List.of("POST /sedes", "PUT /sedes/{id}", "POST /sedes/{id}/desactivar", "POST /sedes/{id}/activar",
+                "GET /inicio", "POST /profesionales", "PUT /profesionales/preferentes", "POST /profesionales/{id}/desactivar",
+                "POST /profesionales/{id}/activar", "PUT /profesionales/{id}/servicios", "GET /servicios/plantillas", "POST /servicios",
+                "POST /servicios/desde-plantillas", "PUT /servicios/{id}", "POST /servicios/{id}/desactivar", "POST /servicios/{id}/activar",
+                "PUT /feriados/{id}", "GET /cierres", "POST /cierres", "DELETE /cierres/{id}")) {
+            MATRIZ.put(soloAdmin.replace(" ", " /api/v1"), Set.of(ADMIN));
         }
         for (String soporte : List.of("GET ", "GET /{id}", "GET /{id}/pagos/{pagoId}/comprobante", "POST /{id}/pagos/{pagoId}/confirmar",
                 "POST /{id}/pagos/{pagoId}/rechazar", "POST /{id}/extender-prueba", "POST /{id}/cambiar-plan", "POST /{id}/suspender",
@@ -107,9 +125,16 @@ class PermisosTest extends PruebaIntegracion {
                     Map.entry("anticipacionMaximaDias", 30), Map.entry("intervaloSlotsMin", 15), Map.entry("requiereAprobacion", false),
                     Map.entry("respuestaSolicitudHoras", 12), Map.entry("respuestaMinimaAntesHoras", 2), Map.entry("cancelacionMinimaHoras", 12),
                     Map.entry("maxReprogramaciones", 2), Map.entry("bloqueoTrasInasistencias", 3), Map.entry("accionBloqueo", "EXIGIR_ADELANTO"),
-                    Map.entry("formatoHora", "H24"), Map.entry("version", 999))),
+                    Map.entry("formatoHora", "H24"), Map.entry("trasladoMinimoMin", 30), Map.entry("version", 999))),
             Map.entry("/pagos", Map.of("plan", "CLINICA", "periodo", "MENSUAL", "metodo", "QR")),
             Map.entry("/invitaciones", Map.of("email", "permisos@prueba.test", "roles", List.of("RECEPCION"))),
+            Map.entry("/sedes", ProfesionalesTest.sede("X")), Map.entry("/profesionales", ProfesionalesTest.perfil("X")),
+            Map.entry("/preferentes", Map.of("profesionales", List.of())),
+            Map.entry("/horario-semanal", Map.of("bloques", List.of(), "version", 1)),
+            Map.entry("/excepciones", Map.of("tipo", "BLOQUEO", "inicio", "2099-01-01T00:00", "fin", "2099-01-02T00:00")),
+            Map.entry("/cierres", Map.of("inicio", "2099-01-01T00:00", "fin", "2099-01-02T00:00")),
+            Map.entry("/servicios", Map.of("servicio", ProfesionalesTest.servicio("X"), "profesionales", List.of(), "servicios", List.of())),
+            Map.entry("/desde-plantillas", Map.of("plantillas", List.of(101), "profesionales", List.of())),
             Map.entry("/roles", Map.of("roles", List.of("RECEPCION"))),
             Map.entry("/rechazar", Map.of("motivo", "x")), Map.entry("/suspender", Map.of("motivo", "x")),
             Map.entry("/extender-prueba", Map.of("dias", 1)), Map.entry("/cambiar-plan", Map.of("plan", "CLINICA")));
@@ -117,12 +142,18 @@ class PermisosTest extends PruebaIntegracion {
     /** Los identificadores son al azar: quien tiene permiso recibe 404 y no cambia nada de otros. */
     private static int pedir(Navegador navegador, String endpoint) {
         String[] partes = endpoint.split(" ");
-        String ruta = partes[1].replaceAll("\\{\\w+}", UUID.randomUUID().toString());
-        Object cuerpo = CUERPOS.getOrDefault(ruta.substring(ruta.lastIndexOf('/')), Map.of());
+        String ruta = partes[1].replace("feriados/{id}", "feriados/999999").replace("{desde}", "2099-01-01")
+                .replaceAll("\\{\\w+}", UUID.randomUUID().toString());
+        Object cuerpo = partes[1].endsWith("/profesionales/{id}") ? ProfesionalesTest.perfil("X")
+                : partes[1].endsWith("/sedes/{id}") ? ProfesionalesTest.sede("X")
+                : partes[1].endsWith("/servicios/{id}") ? ProfesionalesTest.servicio("X")
+                : partes[1].endsWith("/feriados/{id}") ? Map.of("atiende", true)
+                : CUERPOS.getOrDefault(ruta.substring(ruta.lastIndexOf('/')), Map.of());
+        ruta += ruta.endsWith("/feriados") ? "?anio=2027" : ruta.endsWith("-efectiva") ? "?desde=2027-01-04" : "";
         return switch (partes[0]) {
             case "GET" -> navegador.get(ruta).estado();
             case "DELETE" -> navegador.delete(ruta).estado();
-            case "PUT" -> ruta.endsWith("/logo") ? navegador.subir("PUT", ruta, null, new byte[] {1}).estado()
+            case "PUT" -> ruta.endsWith("/logo") || ruta.endsWith("/foto") ? navegador.subir("PUT", ruta, null, new byte[] {1}).estado()
                     : navegador.put(ruta, cuerpo).estado();
             default -> ruta.endsWith("/pagos") ? navegador.subir("POST", ruta, cuerpo, new byte[] {1}).estado()
                     : navegador.post(ruta, cuerpo).estado();

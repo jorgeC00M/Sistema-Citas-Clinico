@@ -90,7 +90,9 @@ class MiClinicaController {
             @Min(value = 0, message = "Usa un número entre 0 y 10.") @Max(value = 10, message = "Usa un número entre 0 y 10.") int maxReprogramaciones,
             @Min(value = 1, message = "Usa un número entre 1 y 10.") @Max(value = 10, message = "Usa un número entre 1 y 10.") int bloqueoTrasInasistencias,
             @NotNull(message = "Elige una opción.") Reglas.AccionBloqueo accionBloqueo,
-            @NotNull(message = "Elige una opción.") Reglas.FormatoHora formatoHora, int version) {}
+            @NotNull(message = "Elige una opción.") Reglas.FormatoHora formatoHora,
+            @Min(value = 0, message = "Usa un número entre 0 y 240.") @Max(value = 240, message = "Usa un número entre 0 y 240.") int trasladoMinimoMin,
+            int version) {}
 
     /** Para todo el equipo: si la clínica puede operar y qué avisos mostrar. */
     @GetMapping("/situacion")
@@ -155,7 +157,7 @@ class MiClinicaController {
         return clinica.cambiarReglas(new Reglas(r.reservaOnlineActiva(), r.anticipacionMinimaMin(), r.anticipacionMaximaDias(),
                 r.intervaloSlotsMin(), r.requiereAprobacion(), r.respuestaSolicitudHoras(), r.respuestaMinimaAntesHoras(),
                 r.cancelacionMinimaHoras(), r.maxReprogramaciones(), r.bloqueoTrasInasistencias(), r.accionBloqueo(),
-                r.formatoHora(), r.version()));
+                r.formatoHora(), r.trasladoMinimoMin(), r.version()));
     }
 
     private DatosClinica vista(Clinica c) {

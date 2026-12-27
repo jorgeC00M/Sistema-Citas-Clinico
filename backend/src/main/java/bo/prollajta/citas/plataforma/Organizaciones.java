@@ -1,5 +1,6 @@
 package bo.prollajta.citas.plataforma;
 
+import bo.prollajta.citas.compartido.error.ErrorNegocio;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +30,25 @@ public interface Organizaciones {
 
     record Alta(String nombre, Tipo tipo, String especialidad, String ciudad, String telefono, String email) {}
 
-    /** @param maxProfesionales nulo si no hay límite */
-    record Operacion(boolean suspendida, Integer maxProfesionales) {}
+    /** Lo mismo que {@link #bloquear()}, solo para mostrarlo. */
+    Limites limites();
+
+    /** @throws ErrorNegocio si alguna no está en el catálogo */
+    void exigirEspecialidades(Collection<String> codigos);
+
+    /** Minutos que necesita un profesional para ir de una sede a otra (PRO-15). */
+    int trasladoMinimoMin();
+
+    /** Un límite nulo significa que no hay. */
+    record Operacion(boolean suspendida, Integer maxProfesionales, Integer maxSedes) {
+
+        public void exigirActiva() {
+            if (suspendida) {
+                throw ErrorNegocio.regla("CLINICA_SUSPENDIDA", "La cuenta de la clínica está suspendida. No se puede agregar personal.");
+            }
+        }
+    }
+
+    /** @param alBajar cuántos profesionales admitirá si está por bajar a Gratis; nulo si no lo está (PLT-08) */
+    record Limites(Integer profesionales, Integer alBajar) {}
 }

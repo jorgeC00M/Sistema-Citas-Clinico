@@ -30,3 +30,15 @@ export async function codigoDelCorreo(request: APIRequestContext, email: string,
 
 /** Correo que no se repite entre corridas. */
 export const correoNuevo = (quien: string) => `${quien}-${crypto.randomUUID()}@prueba.test`;
+
+export const seccion = (page: Page, nombre: string) =>
+  page.getByRole("navigation", { name: "Configuración" }).getByRole("link", { name: nombre }).click();
+
+/** Clínica nueva para no depender de otras pruebas. */
+export async function registrar(request: APIRequestContext, email: string, clinica: string) {
+  const datos = { nombre: "Rosa", apellido: "Vargas", email, telefono: "71234567", password: PASSWORD, clinica };
+  const r = await request.post("/api/v1/auth/registro", {
+    data: { ...datos, tipo: "CLINICA", especialidad: "PEDIATRIA", ciudad: "Cochabamba" },
+  });
+  expect(r.status()).toBe(201);
+}

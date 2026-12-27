@@ -1,14 +1,19 @@
 package bo.prollajta.citas.identidad.web;
 
+import static bo.prollajta.citas.compartido.Textos.SIN_CONTROL;
+
+import bo.prollajta.citas.compartido.Textos;
 import bo.prollajta.citas.compartido.contexto.ContextoOrganizacion;
 import bo.prollajta.citas.compartido.web.Limites;
 import bo.prollajta.citas.identidad.aplicacion.Equipo;
 import bo.prollajta.citas.identidad.dominio.Membresia;
 import bo.prollajta.citas.identidad.dominio.Rol;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.time.Instant;
@@ -50,7 +55,10 @@ class EquipoController {
     record InvitacionNueva(
             @NotBlank(message = "Escribe el correo.") @Email(message = "El correo no es válido.")
             @Size(max = 254, message = "El correo es muy largo.") String email,
-            @NotEmpty(message = "Elige al menos un rol.") Set<Rol> roles) {}
+            @NotEmpty(message = "Elige al menos un rol.") Set<Rol> roles,
+            @Schema(nullable = true) UUID profesionalId,
+            @Schema(nullable = true) @Size(max = 80, message = "Usa hasta 80 letras.")
+            @Pattern(regexp = SIN_CONTROL, message = "El nombre tiene símbolos no permitidos.") String nombreProfesional) {}
 
     record RolesNuevos(@NotEmpty(message = "Elige al menos un rol.") Set<Rol> roles) {}
 
@@ -70,7 +78,7 @@ class EquipoController {
     @ResponseStatus(HttpStatus.CREATED)
     void invitar(@Valid @RequestBody InvitacionNueva d) {
         limitarCorreos();
-        equipo.invitar(d.email().strip(), ordenados(d.roles()));
+        equipo.invitar(d.email().strip(), ordenados(d.roles()), d.profesionalId(), Textos.opcional(d.nombreProfesional()));
     }
 
     @PostMapping("/invitaciones/{id}/reenviar")

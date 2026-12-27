@@ -108,14 +108,14 @@ public class ClinicaRepositorio {
                         update configuracion_organizacion set reserva_online_activa = ?, anticipacion_minima_min = ?,
                           anticipacion_maxima_dias = ?, intervalo_slots_min = ?, requiere_aprobacion = ?,
                           respuesta_solicitud_horas = ?, respuesta_minima_antes_horas = ?, cancelacion_minima_horas = ?,
-                          max_reprogramaciones = ?, bloqueo_tras_inasistencias = ?, accion_bloqueo = ?, formato_hora = ?,
+                          max_reprogramaciones = ?, bloqueo_tras_inasistencias = ?, accion_bloqueo = ?, formato_hora = ?, traslado_minimo_min = ?,
                           version = version + 1
                         where organizacion_id = ? and version = ?
                         """)
                 .params(r.reservaOnlineActiva(), r.anticipacionMinimaMin(), r.anticipacionMaximaDias(), r.intervaloSlotsMin(),
                         r.requiereAprobacion(), r.respuestaSolicitudHoras(), r.respuestaMinimaAntesHoras(),
                         r.cancelacionMinimaHoras(), r.maxReprogramaciones(), r.bloqueoTrasInasistencias(),
-                        r.accionBloqueo().name(), r.formatoHora().name(), id, r.version()).update());
+                        r.accionBloqueo().name(), r.formatoHora().name(), r.trasladoMinimoMin(), id, r.version()).update());
     }
 
     private static String modulos(Clinica c) {

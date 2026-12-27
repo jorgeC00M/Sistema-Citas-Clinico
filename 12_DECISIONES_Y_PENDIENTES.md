@@ -60,6 +60,9 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | D-48 | **El superadministrador se asigna solo en la base**, y el sistema no tiene permiso para hacerlo (27/12/2026) | Ni un error ni una cuenta robada pueden crear otro superadministrador | Pantalla para nombrarlos |
 | D-49 | **El acceso de soporte y el de una clínica nunca se mezclan**: el superadmin entra sin clínica activa (27/12/2026) | Cada acción queda claramente como de soporte en la auditoría de la clínica | Un token con ambos permisos |
 | D-50 | **Las clínicas prueban el plan Clínica**; los consultorios, el Profesional (27/12/2026) | Con el Profesional solo cabe un profesional y no podrían probar el sistema con su equipo | Prueba del plan Profesional para todos |
+| D-51 | **El perfil profesional es independiente de la cuenta**: se crea al invitar y el límite del plan cuenta perfiles activos (27/12/2026) | Se prepara el horario antes de que la persona acepte, y quien no usa el sistema también cuenta | Crear el perfil al aceptar la invitación |
+| D-52 | **Cada horario vale desde una fecha hasta que empieza el siguiente** (27/12/2026) | No pueden quedar huecos ni horarios cruzados entre fechas | Guardar inicio y fin en cada bloque |
+| D-53 | **Los feriados se cargan por migración**, con los que caen en domingo ya pasados al lunes; se revisan cada enero (27/12/2026) | El Gobierno mueve algunos por decreto cada año; una lista revisada es más segura que un cálculo | Calcularlos con una fórmula |
 
 > Para cambiar una decisión, agregar una fila nueva "D-xx reemplaza a D-yy" con fecha y motivo; no borrar la anterior.
 
@@ -89,6 +92,8 @@ Registro de decisiones tomadas (con su motivo) y de preguntas abiertas que hay q
 | P-20 | **Segundo proveedor** para respaldos externos y réplica futura | Técnico | M0 | Distinto al del VPS y al de los archivos (ROB-07, ROB-12) |
 | P-21 | **Calendario con columnas por profesional** | Técnico | M4 | Esa vista de FullCalendar es de pago (*Premium*). Opciones: comprar la licencia, usar react-big-calendar (MIT) o empezar con la agenda de un profesional a la vez |
 | P-22 | **Memoria disponible en el VPS actual** con los otros proyectos funcionando | Dueño | Piloto | Ejecutar `free -h` y ver *available*: se necesitan 2 GB |
+| P-24 | **Confirmar los feriados de 2027** cuando salga el decreto del año, y repetirlo cada enero | Técnico | Piloto | `infra/runbooks/feriados.md`. Ya están cargados 2027 y 2028 |
+| P-25 | **Imágenes del mapa**: el servidor gratuito de OpenStreetMap es solo para poco uso | Técnico | Lanzamiento | Alcanza para el piloto. Con más clínicas, contratar un proveedor de mapas |
 | P-23 | ¿Son adecuados los plazos propuestos? 7 días para corregir, 24 h para responder, 3 h antes de la cita, 24 h para el comprobante | Dueño + piloto | Piloto | Son valores iniciales. Los dos de respuesta ya son configurables por clínica (`02` §5) |
 
 ## 3. Riesgos

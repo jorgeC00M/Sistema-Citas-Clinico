@@ -5,7 +5,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-public record Invitacion(UUID id, String email, List<Rol> roles, Instant expiraEn) {
+/** @param profesionalId perfil que recibirá quien la acepte; nulo si no atiende */
+public record Invitacion(UUID id, String email, List<Rol> roles, UUID profesionalId, Instant expiraEn) {
 
     public static final Duration VIGENCIA = Duration.ofDays(7);
 

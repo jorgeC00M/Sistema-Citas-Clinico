@@ -13,6 +13,7 @@ import bo.prollajta.citas.identidad.dominio.Usuario;
 import bo.prollajta.citas.plataforma.Organizaciones;
 import bo.prollajta.citas.plataforma.Organizaciones.Alta;
 import bo.prollajta.citas.plataforma.Organizaciones.Tipo;
+import bo.prollajta.citas.profesionales.Profesionales;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -24,16 +25,18 @@ public class Registrar {
     private final UsuarioRepositorio usuarios;
     private final MembresiaRepositorio membresias;
     private final Organizaciones organizaciones;
+    private final Profesionales profesionales;
     private final Contrasenas contrasenas;
     private final VerificarEmail verificar;
     private final Auditoria auditoria;
 
     Registrar(Transacciones transacciones, UsuarioRepositorio usuarios, MembresiaRepositorio membresias,
-            Organizaciones organizaciones, Contrasenas contrasenas, VerificarEmail verificar, Auditoria auditoria) {
+            Organizaciones organizaciones, Profesionales profesionales, Contrasenas contrasenas, VerificarEmail verificar, Auditoria auditoria) {
         this.transacciones = transacciones;
         this.usuarios = usuarios;
         this.membresias = membresias;
         this.organizaciones = organizaciones;
+        this.profesionales = profesionales;
         this.contrasenas = contrasenas;
         this.verificar = verificar;
         this.auditoria = auditoria;
@@ -60,6 +63,10 @@ public class Registrar {
             var usuario = usuarios.saveAndFlush(new Usuario(usuarioId, d.email(), d.nombre(), d.apellido(), d.telefono(), hash));
             // En un consultorio, el dueño es también quien atiende. En una clínica lo decide después, en Equipo.
             var roles = d.tipo() == Tipo.CONSULTORIO ? List.of(Rol.ADMIN, Rol.PROFESIONAL) : List.of(Rol.ADMIN);
+            profesionales.prepararClinica(d.ciudad());
+            if (roles.contains(Rol.PROFESIONAL)) {
+                profesionales.darPerfil(usuarioId, d.nombre() + " " + d.apellido());
+            }
             membresias.save(new Membresia(usuarioId, clinicaId, roles));
             auditoria.registrar("CLINICA_REGISTRADA", "organizacion", clinicaId);
             verificar.enviar(usuario);

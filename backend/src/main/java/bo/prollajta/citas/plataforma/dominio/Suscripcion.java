@@ -80,6 +80,11 @@ public record Suscripcion(UUID organizacionId, String plan, Periodo periodo, Est
                 : new Suscripcion(organizacionId, nuevo, periodo, estado, inicio, fin, graciaHasta, ultimoAviso);
     }
 
+    /** Si pronto pasará a Gratis: ya venció, o es la última semana de prueba. */
+    public boolean porBajar(Instant ahora) {
+        return estado == Estado.EN_GRACIA || estado == Estado.EN_PRUEBA && fin.isBefore(ahora.plus(Duration.ofDays(7)));
+    }
+
     /** Aviso de vencimiento que toca enviar: 7, 3, 1 o 0 días. Nulo si no toca ninguno (PLT-07). */
     public Integer avisoPendiente(Instant ahora, ZoneId zona) {
         if (estado != Estado.EN_PRUEBA && estado != Estado.VIGENTE) {

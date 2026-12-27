@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Imagen } from "@/components/clinica/logo";
+import { Imagen } from "@/components/ui/subir-imagen";
 import { ListaPagos } from "@/components/clinica/pagos";
 import { Aviso, AvisoError } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";

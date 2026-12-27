@@ -1,9 +1,11 @@
 import { useId } from "react";
 import { cn } from "@/lib/clases";
 
-type Props = React.ComponentProps<"input"> & { etiqueta: string; ayuda?: string; error?: string };
+type Comunes = { etiqueta: string; ayuda?: string; error?: string };
+type Atributos = { id: string; "aria-invalid": boolean; "aria-describedby"?: string; className: string };
 
-export function Campo({ etiqueta, ayuda, error, className, ...props }: Props) {
+/** Etiqueta, control y su ayuda o error, unidos para los lectores de pantalla. */
+function Marco({ etiqueta, ayuda, error, className, control }: Comunes & { className?: string; control: (a: Atributos) => React.ReactNode }) {
   const id = useId();
   const nota = error ?? ayuda;
   return (
@@ -11,17 +13,12 @@ export function Campo({ etiqueta, ayuda, error, className, ...props }: Props) {
       <label htmlFor={id} className="block text-sm font-medium">
         {etiqueta}
       </label>
-      <input
-        id={id}
-        aria-invalid={!!error}
-        aria-describedby={nota ? `${id}-nota` : undefined}
-        className={cn(
-          "border-borde block min-h-11 w-full rounded-lg border bg-white px-3 text-base",
-          error && "border-error",
-          className,
-        )}
-        {...props}
-      />
+      {control({
+        id,
+        "aria-invalid": !!error,
+        "aria-describedby": nota ? `${id}-nota` : undefined,
+        className: cn("border-borde block min-h-11 w-full rounded-lg border bg-white px-3 text-base", error && "border-error", className),
+      })}
       {nota && (
         <p id={`${id}-nota`} className={cn("text-sm", error ? "text-error" : "text-tenue")}>
           {nota}
@@ -31,35 +28,24 @@ export function Campo({ etiqueta, ayuda, error, className, ...props }: Props) {
   );
 }
 
-type PropsSeleccion = React.ComponentProps<"select"> & { etiqueta: string; ayuda?: string; error?: string };
+export function Campo({ etiqueta, ayuda, error, className, ...props }: React.ComponentProps<"input"> & Comunes) {
+  return <Marco {...{ etiqueta, ayuda, error, className }} control={(a) => <input {...a} {...props} />} />;
+}
 
-export function Seleccion({ etiqueta, ayuda, error, className, children, ...props }: PropsSeleccion) {
-  const id = useId();
-  const nota = error ?? ayuda;
+export function Area({ etiqueta, ayuda, error, className, ...props }: React.ComponentProps<"textarea"> & Comunes) {
+  return <Marco {...{ etiqueta, ayuda, error }} className={cn("py-2", className)} control={(a) => <textarea rows={3} {...a} {...props} />} />;
+}
+
+export function Seleccion({ etiqueta, ayuda, error, className, children, ...props }: React.ComponentProps<"select"> & Comunes) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {etiqueta}
-      </label>
-      <select
-        id={id}
-        aria-invalid={!!error}
-        aria-describedby={nota ? `${id}-nota` : undefined}
-        className={cn(
-          "border-borde block min-h-11 w-full rounded-lg border bg-white px-3 text-base",
-          error && "border-error",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </select>
-      {nota && (
-        <p id={`${id}-nota`} className={cn("text-sm", error ? "text-error" : "text-tenue")}>
-          {nota}
-        </p>
+    <Marco
+      {...{ etiqueta, ayuda, error, className }}
+      control={(a) => (
+        <select {...a} {...props}>
+          {children}
+        </select>
       )}
-    </div>
+    />
   );
 }
 

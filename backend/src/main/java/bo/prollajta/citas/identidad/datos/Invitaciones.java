@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class Invitaciones {
 
     private static final String ABIERTAS = """
-            select id, email::text as email, array_to_string(roles, ',') as roles, expira_en from invitacion
+            select id, email::text as email, array_to_string(roles, ',') as roles, profesional_id, expira_en from invitacion
             where organizacion_id = ctx_organizacion() and aceptada_en is null and anulada_en is null""";
 
     private final JdbcClient db;
@@ -42,10 +42,10 @@ public class Invitaciones {
 
     public void crear(Invitacion i, byte[] hash, UUID invitadoPor, Instant ahora) {
         db.sql("""
-                        insert into invitacion (id, organizacion_id, email, roles, token_hash, invitado_por, creado_en, expira_en)
-                        values (?, ctx_organizacion(), ?::citext, string_to_array(?, ','), ?, ?, ?, ?)
+                        insert into invitacion (id, organizacion_id, email, roles, profesional_id, token_hash, invitado_por, creado_en, expira_en)
+                        values (?, ctx_organizacion(), ?::citext, string_to_array(?, ','), ?, ?, ?, ?, ?)
                         """)
-                .params(i.id(), i.email(), String.join(",", i.roles().stream().map(Enum::name).toList()), hash, invitadoPor,
+                .params(i.id(), i.email(), String.join(",", i.roles().stream().map(Enum::name).toList()), i.profesionalId(), hash, invitadoPor,
                         utc(ahora), utc(i.expiraEn())).update();
     }
 

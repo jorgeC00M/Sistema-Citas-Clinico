@@ -12,12 +12,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Logos y comprobantes. No sirve para adjuntos clínicos: esos van cifrados y en otro almacenamiento (TRV-10). */
+/** Logos, fotos de perfil y comprobantes. No sirve para adjuntos clínicos: esos van cifrados y en otro almacenamiento (TRV-10). */
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
 public class Archivos {
 
     public enum Uso {
+        FOTO(1, Set.of("image/png", "image/jpeg", "image/webp"), "Sube una imagen PNG, JPG o WebP de hasta 1 MB."),
         LOGO(1, Set.of("image/png", "image/jpeg", "image/webp"), "Sube una imagen PNG, JPG o WebP de hasta 1 MB."),
         COMPROBANTE(5, Set.of("image/png", "image/jpeg", "image/webp", "application/pdf"),
                 "Sube una imagen o un PDF de hasta 5 MB.");

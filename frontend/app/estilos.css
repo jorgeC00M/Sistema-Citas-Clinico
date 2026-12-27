@@ -25,3 +25,15 @@
     @apply outline-marca outline-2 outline-offset-2;
   }
 }
+
+/* Pin del mapa. */
+.marca-mapa {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-marca);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  transform: rotate(-45deg);
+}

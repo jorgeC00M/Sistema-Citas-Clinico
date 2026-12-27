@@ -41,7 +41,7 @@ usuario
   superadmin (solo se asigna a mano en la base: infra/runbooks/superadmin.md)
 
 membresia
-  id, usuario_id, organizacion_id, roles (enum[]), profesional_id (si es profesional),
+  id, usuario_id, organizacion_id, roles (enum[]),   -- su perfil: profesional.usuario_id
   estado (ACTIVO|SUSPENDIDO), permisos_version, creado_en      -- quien invitó está en `invitacion`
   único (usuario_id, organizacion_id)
 
@@ -65,7 +65,7 @@ verificacion_email
   token_hash, usuario_id, creado_en, expira_en, usado_en
 
 invitacion
-  id, organizacion_id, email, roles, profesional_id (M2), token_hash, invitado_por, creado_en, expira_en,
+  id, organizacion_id, email, roles, profesional_id (perfil que recibirá), token_hash, invitado_por, creado_en, expira_en,
   aceptada_en, anulada_en; una abierta por email y organización
 
 otp
@@ -80,7 +80,7 @@ cuenta_paciente               -- opcional
 ### Personal de la organización
 - **USR-01** Login con email + contraseña. Respuesta: *access token* JWT (15 min, en memoria del front) + *refresh token* (30 días, cookie `HttpOnly; Secure; SameSite=Strict`).
 - **USR-02** Rotación de refresh token en cada uso. Si se reutiliza un token ya rotado, se revoca **toda la sesión** de ese dispositivo (posible robo). **Tolerancia de 30 s**: si el token anterior llega otra vez dentro de los 30 segundos siguientes a su rotación (dos pestañas o respuesta perdida), se acepta y no se considera robo. El frontend coordina las pestañas para que solo una renueve.
-- **USR-03** El JWT contiene: `sub`, `organizacionId` activa, `roles`, `profesionalId`, `permisosVersion`. Si cambian los permisos de la membresía, se incrementa `permisosVersion` y el siguiente refresh entrega los nuevos. Además, **cada petición** compara `permisosVersion` y el estado de la membresía con los actuales (caché en memoria que se invalida al cambiarlos): un token emitido antes del cambio se rechaza aunque no haya vencido.
+- **USR-03** El JWT contiene: `sub`, `organizacionId` activa, `roles`, `permisosVersion`. Si cambian los permisos de la membresía, se incrementa `permisosVersion` y el siguiente refresh entrega los nuevos. Además, **cada petición** compara `permisosVersion` y el estado de la membresía con los actuales (caché en memoria que se invalida al cambiarlos): un token emitido antes del cambio se rechaza aunque no haya vencido.
 - **USR-04** Bloqueo tras 5 intentos fallidos (15 min) y aviso por email al usuario. La pantalla muestra el mismo mensaje exista o no la cuenta, para no revelar quién está registrado.
 - **USR-05** Recuperación de contraseña por email (enlace de 1 uso, 30 min). Al cambiarla se cierran todas las sesiones.
 - **USR-06** Segundo factor (TOTP con app autenticadora) **opcional** para todos, **recomendado** para `ADMIN`; el superadmin lo tiene obligatorio.
@@ -100,7 +100,7 @@ cuenta_paciente               -- opcional
 - Si el email ya tiene usuario, la invitación crea una nueva membresía; si no, el enlace lleva a crear contraseña.
 - Si el email tiene una cuenta **que nunca se confirmó**, no se sabe de quién es: el enlace pide una contraseña nueva y cierra las sesiones de esa cuenta. Así nadie puede registrar el correo de otra persona y esperar a que la inviten.
 - **USR-12** Límite de profesionales según el plan (ver `02_PLATAFORMA`). Recepcionistas ilimitados.
-- Las invitaciones vigentes ocupan lugar en ese límite, y se vuelve a comprobar al aceptarlas.
+- Cuentan los **perfiles activos**, tengan o no usuario. Al invitar a un profesional se crea o elige su perfil, así que ya ocupa su lugar y su horario se puede preparar antes de que acepte (D-51).
 - **USR-13** Suspender a un miembro revoca sus sesiones de esa organización de inmediato. No se puede suspender al último `ADMIN`. También invalida su *access token* en la siguiente petición (USR-03), sin esperar los 15 min.
 
 ## 5. Matriz de permisos
@@ -121,7 +121,8 @@ Leyenda: ✓ todo · **P** solo lo propio (su agenda / sus pacientes) · **A** s
 | `ficha_clinica.editar` | — * | P | — |
 | `ficha_clinica.compartir` | — | P | — |
 | `adjuntos.subir` (administrativos: comprobantes, órdenes) | ✓ | ✓ | ✓ |
-| `servicios.gestionar` | ✓ | P (sus servicios, si el ADMIN lo permite) | — |
+| `profesionales.editar` (perfil público) | ✓ | P | — |
+| `servicios.gestionar` | ✓ | — (P si el ADMIN lo permite: después del MVP) | — |
 | `caja.cobrar` | ✓ | P (configurable) | ✓ |
 | `caja.abrir_cerrar` | ✓ | — | ✓ |
 | `caja.anular_movimiento` | ✓ | — | — |
@@ -136,6 +137,7 @@ Leyenda: ✓ todo · **P** solo lo propio (su agenda / sus pacientes) · **A** s
 \* **Datos clínicos y el ADMIN**: ser administrador **no** da acceso a la historia clínica. Un ADMIN que también es profesional ve las fichas de sus propios pacientes como cualquier profesional. Para auditorías médicas internas, un profesional puede compartir fichas explícitamente (`ficha_clinica.compartir`), quedando registrado.
 
 ### Reglas de alcance
+- Mientras no existan citas (M4), `RECEPCION` ve y bloquea la agenda de todos los profesionales: `recepcion_profesional` y la ocupación de colegas llegan con USR-16.
 - **USR-14** "Pacientes propios" de un profesional = pacientes con al menos una cita (cualquier estado excepto cancelada sin atención) con ese profesional, o fichas compartidas con él.
 - **USR-15** En una clínica, el `ADMIN` puede activar "ficha clínica compartida entre profesionales de la organización" (útil en policlínicos). Queda desactivado por defecto y cada lectura igual se audita.
 - **USR-16** Un `PROFESIONAL` en la agenda de un colega solo ve bloques "Ocupado" (sin nombre del paciente), útil para derivar o coordinar.

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Settings } from "lucide-react";
+import { CalendarDays, Settings, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/clases";
@@ -8,6 +8,7 @@ import { t } from "@/textos/es";
 
 const paginas = [
   { ruta: "/panel", texto: t.menu.hoy, Icono: CalendarDays, activa: (p: string) => p === "/panel" },
+  { ruta: "/panel/profesionales", texto: t.menu.profesionales, Icono: Stethoscope, permiso: "agenda.ver", activa: (p: string) => p.startsWith("/panel/profesionales") },
   {
     ruta: "/panel/configuracion",
     texto: t.menu.configuracion,

@@ -15,6 +15,7 @@ import bo.prollajta.citas.identidad.dominio.Rol;
 import bo.prollajta.citas.identidad.dominio.Sesion;
 import bo.prollajta.citas.identidad.dominio.Usuario;
 import bo.prollajta.citas.plataforma.Organizaciones;
+import bo.prollajta.citas.profesionales.Profesionales;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -30,14 +31,14 @@ public class AceptarInvitacion {
     private final MembresiaRepositorio membresias;
     private final SesionRepositorio sesiones;
     private final Organizaciones organizaciones;
-    private final Equipo equipo;
+    private final Profesionales profesionales;
     private final Contrasenas contrasenas;
     private final EstadoAcceso estadoAcceso;
     private final Auditoria auditoria;
     private final Clock reloj;
 
     AceptarInvitacion(Transacciones transacciones, Invitaciones invitaciones, UsuarioRepositorio usuarios,
-            MembresiaRepositorio membresias, SesionRepositorio sesiones, Organizaciones organizaciones, Equipo equipo,
+            MembresiaRepositorio membresias, SesionRepositorio sesiones, Organizaciones organizaciones, Profesionales profesionales,
             Contrasenas contrasenas, EstadoAcceso estadoAcceso, Auditoria auditoria, Clock reloj) {
         this.transacciones = transacciones;
         this.invitaciones = invitaciones;
@@ -45,7 +46,7 @@ public class AceptarInvitacion {
         this.membresias = membresias;
         this.sesiones = sesiones;
         this.organizaciones = organizaciones;
-        this.equipo = equipo;
+        this.profesionales = profesionales;
         this.contrasenas = contrasenas;
         this.estadoAcceso = estadoAcceso;
         this.auditoria = auditoria;
@@ -86,15 +87,19 @@ public class AceptarInvitacion {
         UUID usuarioId = usuarios.porEmail(email).map(Usuario::id).orElseGet(Ids::nuevo);
 
         transacciones.hacerEn(Contexto.de(clinicaId, usuarioId), () -> {
-            var clinica = equipo.bloquearActiva();
+            organizaciones.bloquear().exigirActiva();
             var invitacion = vigente(hash);
-            if (invitacion.roles().contains(Rol.PROFESIONAL)) {
-                equipo.exigirCupo(clinica, invitacion.id());
-            }
             if (!tieneCuenta) {
                 prepararCuenta(usuarioId, email, datos, hashPassword);
             }
             membresias.save(new Membresia(usuarioId, clinicaId, invitacion.roles()));
+            if (invitacion.profesionalId() != null) {
+                profesionales.vincular(invitacion.profesionalId(), usuarioId);
+            } else if (invitacion.roles().contains(Rol.PROFESIONAL)) {
+                // Invitaciones enviadas antes de que existieran los perfiles.
+                var u = usuarios.findById(usuarioId).orElseThrow();
+                profesionales.darPerfil(usuarioId, u.nombre() + " " + u.apellido());
+            }
             invitaciones.aceptar(invitacion.id(), reloj.instant());
             auditoria.registrar("INVITACION_ACEPTADA", "invitacion", invitacion.id());
             estadoAcceso.olvidar(usuarioId);

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.prollajta.citas.auditoria.Auditoria;
 import bo.prollajta.citas.compartido.contexto.Contexto;
 import bo.prollajta.citas.compartido.contexto.Transacciones;
+import bo.prollajta.citas.profesionales.ProfesionalesTest;
 import bo.prollajta.pruebas.Navegador;
 import bo.prollajta.pruebas.PruebaIntegracion;
 import java.util.List;
@@ -63,6 +64,33 @@ class AislamientoTest extends PruebaIntegracion {
             Map.entry("/api/v1/equipo/miembros/{id}/roles", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
             Map.entry("/api/v1/equipo/miembros/{id}/suspender", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
             Map.entry("/api/v1/equipo/miembros/{id}/reactivar", "AislamientoTest.nadieGestionaElEquipoDeOtraClinica"),
+            Map.entry("/api/v1/sedes", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/profesionales", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/servicios", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/servicios/plantillas", "catálogo común"),
+            Map.entry("/api/v1/servicios/desde-plantillas", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/cierres", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/inicio", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/profesionales/preferentes", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/feriados", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/feriados/{id}", "AislamientoTest.cadaClinicaTieneSuPropiaAgenda"),
+            Map.entry("/api/v1/sedes/{id}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/sedes/{id}/activar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/sedes/{id}/desactivar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/activar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/desactivar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/foto", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/servicios", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/horario-semanal", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/horario-semanal/{desde}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/excepciones", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/excepciones/{excepcionId}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/profesionales/{id}/disponibilidad-efectiva", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/servicios/{id}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/servicios/{id}/activar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/servicios/{id}/desactivar", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
+            Map.entry("/api/v1/cierres/{id}", "AislamientoTest.nadieTocaLaAgendaDeOtraClinica"),
             Map.entry("/api/v1/plataforma/organizaciones", "solo superadministrador: PermisosTest"),
             Map.entry("/api/v1/plataforma/organizaciones/{id}", "solo superadministrador: PermisosTest"),
             Map.entry("/api/v1/plataforma/organizaciones/{id}/pagos/{pagoId}/comprobante", "solo superadministrador: PermisosTest"),
@@ -139,6 +167,63 @@ class AislamientoTest extends PruebaIntegracion {
     }
 
     @Test
+    void cadaClinicaTieneSuPropiaAgenda() {
+        Navegador admin = entrar(crearMiembro(CLINICA_A, "ADMIN"));
+        assertThat(admin.get("/api/v1/profesionales").cruda().body()).contains("Ana Rojas").doesNotContain("Mario López");
+        assertThat(admin.get("/api/v1/servicios").cruda().body()).contains("Endodoncia").doesNotContain("Consulta general");
+        assertThat(admin.get("/api/v1/sedes").cruda().body()).contains("Ballivián").doesNotContain("Calle España");
+
+        // Usar algo de otra clínica dentro de lo propio.
+        String deB = ajeno("profesional");
+        assertThat(List.of(
+                admin.put("/api/v1/profesionales/preferentes", Map.of("profesionales", List.of(deB))),
+                admin.post("/api/v1/servicios", Map.of("servicio", ProfesionalesTest.servicio("Intruso"), "profesionales", List.of(deB))),
+                admin.post("/api/v1/servicios/desde-plantillas", Map.of("plantillas", List.of(311), "profesionales", List.of(deB)))))
+                .allSatisfy(r -> assertThat(r.estado()).isEqualTo(404));
+        assertThat(admin.post("/api/v1/cierres", Map.of("inicio", "2099-01-01T00:00", "fin", "2099-01-02T00:00", "sedeId", ajeno("sede"))).estado()).isEqualTo(400);
+
+        // Los feriados son comunes; decidir si se atiende es de cada clínica.
+        int navidad = superusuario().sql("select id from feriado where fecha = '2028-12-25'").query(Integer.class).single();
+        assertThat(admin.put("/api/v1/feriados/" + navidad, Map.of("atiende", true)).estado()).isEqualTo(204);
+        var enB = entrar(crearMiembro(CLINICA_B, "ADMIN")).get("/api/v1/feriados?anio=2028").cuerpo();
+        assertThat(enB.get(enB.size() - 1).get("atiende").asBoolean()).isFalse();
+    }
+
+    @Test
+    void nadieTocaLaAgendaDeOtraClinica() {
+        Navegador intruso = entrar(crearMiembro(CLINICA_A, "ADMIN,PROFESIONAL"));
+        Navegador adminB = entrar(crearMiembro(CLINICA_B, "ADMIN"));
+        String p = "/api/v1/profesionales/" + ajeno("profesional");
+        String sede = "/api/v1/sedes/" + ajeno("sede");
+        String servicio = "/api/v1/servicios/" + ajeno("servicio");
+        var futuro = Map.of("tipo", "BLOQUEO", "inicio", "2099-01-01T00:00", "fin", "2099-01-02T00:00");
+        assertThat(adminB.post("/api/v1/cierres", futuro).estado()).isEqualTo(201);
+        assertThat(adminB.post(p + "/excepciones", futuro).estado()).isEqualTo(201);
+        String cierre = ajeno("excepcion_horario where profesional_id is null and");
+        String excepcion = ajeno("excepcion_horario where profesional_id is not null and");
+
+        assertThat(List.of(
+                intruso.get(p), intruso.put(p, ProfesionalesTest.perfil("X")), intruso.post(p + "/activar", Map.of()), intruso.post(p + "/desactivar", Map.of()),
+                intruso.get(p + "/foto"), intruso.delete(p + "/foto"), intruso.subir("PUT", p + "/foto", null, new byte[] {1}),
+                intruso.get(p + "/servicios"), intruso.put(p + "/servicios", Map.of("servicios", List.of())),
+                intruso.get(p + "/horario-semanal"), intruso.put(p + "/horario-semanal", Map.of("bloques", List.of(), "version", 1)),
+                intruso.delete(p + "/horario-semanal/2099-01-01"), intruso.get(p + "/excepciones"), intruso.post(p + "/excepciones", futuro),
+                intruso.delete(p + "/excepciones/" + excepcion), intruso.get(p + "/disponibilidad-efectiva?desde=2027-01-04"),
+                intruso.put(sede, ProfesionalesTest.sede("X")), intruso.post(sede + "/activar", Map.of()), intruso.post(sede + "/desactivar", Map.of()),
+                intruso.put(servicio, ProfesionalesTest.servicio("X")), intruso.post(servicio + "/activar", Map.of()),
+                intruso.post(servicio + "/desactivar", Map.of()), intruso.delete("/api/v1/cierres/" + cierre)))
+                .allSatisfy(r -> assertThat(r.estado()).isEqualTo(404));
+        assertThat(adminB.delete("/api/v1/cierres/" + cierre).estado()).isEqualTo(204);
+        assertThat(adminB.delete(p + "/excepciones/" + excepcion).estado()).isEqualTo(204);
+    }
+
+    /** Algo que existe, pero en la clínica B. */
+    private static String ajeno(String tabla) {
+        return superusuario().sql("select id from " + (tabla.contains("where") ? tabla : tabla + " where") + " organizacion_id = ? order by creado_en limit 1")
+                .param(CLINICA_B).query(UUID.class).single().toString();
+    }
+
+    @Test
     void leerPorIdUnRegistroDeOtraClinicaResponde404() {
         UUID deB = registrar(CLINICA_B);
         Navegador deLaA = entrar(crearUsuario(CLINICA_A));
@@ -210,7 +295,7 @@ class AislamientoTest extends PruebaIntegracion {
                   and not exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'organizacion_id')
                 """).query(String.class).list())
                 .containsExactlyInAnyOrder("organizacion", "usuario", "sesion", "sesion_token", "recuperacion_password",
-                        "verificacion_email", "especialidad", "plan", "plan_funcion", "scheduled_tasks", "flyway_schema_history");
+                        "verificacion_email", "especialidad", "plantilla_servicio", "feriado", "plan", "plan_funcion", "scheduled_tasks", "flyway_schema_history");
     }
 
     @Test

@@ -42,6 +42,52 @@
         "required" : [ "token" ],
         "type" : "object"
       },
+      "Atencion" : {
+        "properties" : {
+          "atiende" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "atiende" ],
+        "type" : "object"
+      },
+      "BloqueVista" : {
+        "properties" : {
+          "dia" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "fin" : {
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d",
+            "type" : "string"
+          },
+          "inicio" : {
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d",
+            "type" : "string"
+          },
+          "modalidad" : {
+            "enum" : [ "PRESENCIAL", "VIRTUAL", "AMBAS" ],
+            "type" : "string"
+          },
+          "sedeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "servicios" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dia", "fin", "inicio", "modalidad", "sedeId", "servicios" ],
+        "type" : "object"
+      },
       "CambioPlan" : {
         "properties" : {
           "plan" : {
@@ -50,6 +96,29 @@
           }
         },
         "required" : [ "plan" ],
+        "type" : "object"
+      },
+      "CierreNuevo" : {
+        "properties" : {
+          "fin" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motivo" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "sedeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "fin", "inicio" ],
         "type" : "object"
       },
       "Clinica" : {
@@ -147,6 +216,29 @@
         "required" : [ "modulos", "nombre", "perfil", "slug", "tieneLogo", "tipo", "version" ],
         "type" : "object"
       },
+      "DesdePlantillas" : {
+        "properties" : {
+          "plantillas" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "profesionales" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "plantillas", "profesionales" ],
+        "type" : "object"
+      },
       "Detalle" : {
         "properties" : {
           "clinica" : {
@@ -215,6 +307,25 @@
           }
         },
         "required" : [ "creadoEn", "estado", "id", "nombre", "pagos", "slug", "suscripcion", "uso" ],
+        "type" : "object"
+      },
+      "DiaVista" : {
+        "properties" : {
+          "fecha" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "feriado" : {
+            "type" : [ "string", "null" ]
+          },
+          "tramos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TramoVista"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "fecha", "tramos" ],
         "type" : "object"
       },
       "Direccion" : {
@@ -290,6 +401,93 @@
         "required" : [ "ciudad", "email", "especialidad", "modulos", "nombre", "perfil", "telefono", "tipo", "version" ],
         "type" : "object"
       },
+      "EdicionHorario" : {
+        "properties" : {
+          "bloques" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BloqueVista"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "desde" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bloques", "version" ],
+        "type" : "object"
+      },
+      "EdicionProfesional" : {
+        "properties" : {
+          "aceptaNuevosPacientes" : {
+            "type" : "boolean"
+          },
+          "biografia" : {
+            "maxLength" : 600,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "colegio" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "color" : {
+            "pattern" : "#[0-9a-f]{6}",
+            "type" : [ "string", "null" ]
+          },
+          "especialidades" : {
+            "items" : {
+              "pattern" : "[A-Z_]{1,40}",
+              "type" : "string"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "idiomas" : {
+            "items" : {
+              "pattern" : "[^,\\p{Cntrl}<>]{1,30}",
+              "type" : "string"
+            },
+            "maxItems" : 8,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "matricula" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "nombrePublico" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : "string"
+          },
+          "titulo" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "visibleOnline" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aceptaNuevosPacientes", "especialidades", "idiomas", "nombrePublico", "version", "visibleOnline" ],
+        "type" : "object"
+      },
       "EdicionReglas" : {
         "properties" : {
           "accionBloqueo" : {
@@ -353,12 +551,154 @@
             "minimum" : 1,
             "type" : "integer"
           },
+          "trasladoMinimoMin" : {
+            "format" : "int32",
+            "maximum" : 240,
+            "minimum" : 0,
+            "type" : "integer"
+          },
           "version" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "version" ],
+        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "trasladoMinimoMin", "version" ],
+        "type" : "object"
+      },
+      "EdicionSede" : {
+        "properties" : {
+          "ciudad" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "departamento" : {
+            "enum" : [ "CHUQUISACA", "LA_PAZ", "COCHABAMBA", "ORURO", "POTOSI", "TARIJA", "SANTA_CRUZ", "BENI", "PANDO" ],
+            "type" : [ "string", "null" ]
+          },
+          "direccion" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "instruccionesLlegada" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "latitud" : {
+            "maximum" : 90,
+            "minimum" : -90,
+            "type" : [ "number", "null" ]
+          },
+          "longitud" : {
+            "maximum" : 180,
+            "minimum" : -180,
+            "type" : [ "number", "null" ]
+          },
+          "nombre" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "referencia" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "telefono" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "whatsapp" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ciudad", "direccion", "nombre", "version" ],
+        "type" : "object"
+      },
+      "EdicionServicio" : {
+        "properties" : {
+          "bufferAntesMin" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "bufferDespuesMin" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "categoria" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "descripcion" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "duracionMin" : {
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 5,
+            "type" : "integer"
+          },
+          "especialidad" : {
+            "pattern" : "[A-Z_]{1,40}",
+            "type" : [ "string", "null" ]
+          },
+          "instruccionesPrevias" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "modalidad" : {
+            "enum" : [ "PRESENCIAL", "VIRTUAL", "AMBAS" ],
+            "type" : "string"
+          },
+          "mostrarPrecio" : {
+            "type" : "boolean"
+          },
+          "nombre" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nombreSensible" : {
+            "type" : "boolean"
+          },
+          "precioCentavos" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 0,
+            "type" : [ "integer", "null" ]
+          },
+          "requiereAprobacion" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "soloPacientesExistentes" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "visibleOnline" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "bufferAntesMin", "bufferDespuesMin", "duracionMin", "modalidad", "mostrarPrecio", "nombre", "nombreSensible", "soloPacientesExistentes", "version", "visibleOnline" ],
         "type" : "object"
       },
       "Eleccion" : {
@@ -412,6 +752,65 @@
         "required" : [ "codigo", "nombre" ],
         "type" : "object"
       },
+      "ExcepcionNueva" : {
+        "properties" : {
+          "fin" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motivo" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "sedeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "tipo" : {
+            "enum" : [ "BLOQUEO", "HORARIO_EXTRA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fin", "inicio", "tipo" ],
+        "type" : "object"
+      },
+      "ExcepcionVista" : {
+        "properties" : {
+          "deTodos" : {
+            "type" : "boolean"
+          },
+          "fin" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "inicio" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : [ "string", "null" ]
+          },
+          "sedeId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "tipo" : {
+            "enum" : [ "BLOQUEO", "HORARIO_EXTRA" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "deTodos", "fin", "id", "inicio", "tipo" ],
+        "type" : "object"
+      },
       "Extension" : {
         "properties" : {
           "dias" : {
@@ -422,6 +821,30 @@
           }
         },
         "required" : [ "dias" ],
+        "type" : "object"
+      },
+      "FeriadoVista" : {
+        "properties" : {
+          "atiende" : {
+            "type" : "boolean"
+          },
+          "departamento" : {
+            "enum" : [ "CHUQUISACA", "LA_PAZ", "COCHABAMBA", "ORURO", "POTOSI", "TARIJA", "SANTA_CRUZ", "BENI", "PANDO" ],
+            "type" : [ "string", "null" ]
+          },
+          "fecha" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "atiende", "fecha", "id", "nombre" ],
         "type" : "object"
       },
       "Fila" : {
@@ -485,6 +908,42 @@
         "required" : [ "accion", "creadoEn", "id" ],
         "type" : "object"
       },
+      "HorarioSemanal" : {
+        "properties" : {
+          "horarios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HorarioVista"
+            },
+            "type" : "array"
+          },
+          "hoy" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "horarios", "hoy", "version" ],
+        "type" : "object"
+      },
+      "HorarioVista" : {
+        "properties" : {
+          "bloques" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BloqueVista"
+            },
+            "type" : "array"
+          },
+          "desde" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "bloques", "desde" ],
+        "type" : "object"
+      },
       "InvitacionNueva" : {
         "properties" : {
           "email" : {
@@ -492,6 +951,16 @@
             "maxLength" : 254,
             "minLength" : 0,
             "type" : "string"
+          },
+          "nombreProfesional" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}<>]*",
+            "type" : [ "string", "null" ]
+          },
+          "profesionalId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           },
           "roles" : {
             "items" : {
@@ -531,6 +1000,22 @@
           }
         },
         "required" : [ "email", "expiraEn", "id", "roles", "vencida" ],
+        "type" : "object"
+      },
+      "ListaProfesionales" : {
+        "properties" : {
+          "elegir" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "profesionales" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProfesionalVista"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "profesionales" ],
         "type" : "object"
       },
       "MiSuscripcion" : {
@@ -693,6 +1178,24 @@
         "required" : [ "creadoEn", "estado", "id", "metodo", "montoCentavos", "periodo", "plan" ],
         "type" : "object"
       },
+      "Pasos" : {
+        "properties" : {
+          "horario" : {
+            "type" : "boolean"
+          },
+          "profesional" : {
+            "type" : "boolean"
+          },
+          "sede" : {
+            "type" : "boolean"
+          },
+          "servicios" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "horario", "profesional", "sede", "servicios" ],
+        "type" : "object"
+      },
       "PasswordNueva" : {
         "properties" : {
           "password" : {
@@ -743,6 +1246,158 @@
           }
         },
         "required" : [ "codigo", "nombre", "precioMensualCentavos" ],
+        "type" : "object"
+      },
+      "Plantilla" : {
+        "properties" : {
+          "bufferDespuesMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "duracionMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "especialidad" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "modalidad" : {
+            "enum" : [ "PRESENCIAL", "VIRTUAL", "AMBAS" ],
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "soloPacientesExistentes" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "bufferDespuesMin", "categoria", "duracionMin", "especialidad", "id", "modalidad", "nombre", "soloPacientesExistentes" ],
+        "type" : "object"
+      },
+      "Preferentes" : {
+        "properties" : {
+          "profesionales" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "profesionales" ],
+        "type" : "object"
+      },
+      "PrestacionVista" : {
+        "properties" : {
+          "duracionMin" : {
+            "format" : "int32",
+            "maximum" : 480,
+            "minimum" : 5,
+            "type" : [ "integer", "null" ]
+          },
+          "precioCentavos" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 0,
+            "type" : [ "integer", "null" ]
+          },
+          "servicioId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "servicioId" ],
+        "type" : "object"
+      },
+      "Prestaciones" : {
+        "properties" : {
+          "servicios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PrestacionVista"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "servicios" ],
+        "type" : "object"
+      },
+      "ProfesionalVista" : {
+        "properties" : {
+          "aceptaNuevosPacientes" : {
+            "type" : "boolean"
+          },
+          "activo" : {
+            "type" : "boolean"
+          },
+          "biografia" : {
+            "type" : [ "string", "null" ]
+          },
+          "colegio" : {
+            "type" : [ "string", "null" ]
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "especialidades" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "idiomas" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "matricula" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombrePublico" : {
+            "type" : "string"
+          },
+          "preferente" : {
+            "type" : "boolean"
+          },
+          "recibeCitas" : {
+            "type" : "boolean"
+          },
+          "soyYo" : {
+            "type" : "boolean"
+          },
+          "tieneFoto" : {
+            "type" : "boolean"
+          },
+          "tieneUsuario" : {
+            "type" : "boolean"
+          },
+          "titulo" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "visibleOnline" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aceptaNuevosPacientes", "activo", "color", "especialidades", "id", "idiomas", "nombrePublico", "preferente", "recibeCitas", "soyYo", "tieneFoto", "tieneUsuario", "version", "visibleOnline" ],
         "type" : "object"
       },
       "Registro" : {
@@ -847,12 +1502,16 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "trasladoMinimoMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "version" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "version" ],
+        "required" : [ "accionBloqueo", "anticipacionMaximaDias", "anticipacionMinimaMin", "bloqueoTrasInasistencias", "cancelacionMinimaHoras", "formatoHora", "intervaloSlotsMin", "maxReprogramaciones", "requiereAprobacion", "reservaOnlineActiva", "respuestaMinimaAntesHoras", "respuestaSolicitudHoras", "trasladoMinimoMin", "version" ],
         "type" : "object"
       },
       "Renovacion" : {
@@ -877,6 +1536,145 @@
           }
         },
         "required" : [ "roles" ],
+        "type" : "object"
+      },
+      "SedeVista" : {
+        "properties" : {
+          "activa" : {
+            "type" : "boolean"
+          },
+          "ciudad" : {
+            "type" : "string"
+          },
+          "departamento" : {
+            "enum" : [ "CHUQUISACA", "LA_PAZ", "COCHABAMBA", "ORURO", "POTOSI", "TARIJA", "SANTA_CRUZ", "BENI", "PANDO" ],
+            "type" : [ "string", "null" ]
+          },
+          "direccion" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "instruccionesLlegada" : {
+            "type" : [ "string", "null" ]
+          },
+          "latitud" : {
+            "type" : [ "number", "null" ]
+          },
+          "longitud" : {
+            "type" : [ "number", "null" ]
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "referencia" : {
+            "type" : [ "string", "null" ]
+          },
+          "telefono" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "whatsapp" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "activa", "ciudad", "id", "nombre", "version" ],
+        "type" : "object"
+      },
+      "ServicioNuevo" : {
+        "properties" : {
+          "profesionales" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "servicio" : {
+            "$ref" : "#/components/schemas/EdicionServicio"
+          }
+        },
+        "required" : [ "profesionales", "servicio" ],
+        "type" : "object"
+      },
+      "ServicioVista" : {
+        "properties" : {
+          "activo" : {
+            "type" : "boolean"
+          },
+          "bufferAntesMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bufferDespuesMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "categoria" : {
+            "type" : [ "string", "null" ]
+          },
+          "descripcion" : {
+            "type" : [ "string", "null" ]
+          },
+          "duracionMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "especialidad" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "instruccionesPrevias" : {
+            "type" : [ "string", "null" ]
+          },
+          "modalidad" : {
+            "enum" : [ "PRESENCIAL", "VIRTUAL", "AMBAS" ],
+            "type" : "string"
+          },
+          "mostrarPrecio" : {
+            "type" : "boolean"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "nombreSensible" : {
+            "type" : "boolean"
+          },
+          "precioCentavos" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "profesionales" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "requiereAprobacion" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "soloPacientesExistentes" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "visibleOnline" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "activo", "bufferAntesMin", "bufferDespuesMin", "duracionMin", "id", "modalidad", "mostrarPrecio", "nombre", "nombreSensible", "profesionales", "soloPacientesExistentes", "version", "visibleOnline" ],
         "type" : "object"
       },
       "SituacionClinica" : {
@@ -948,6 +1746,33 @@
           }
         },
         "required" : [ "estado", "plan" ],
+        "type" : "object"
+      },
+      "TramoVista" : {
+        "properties" : {
+          "fin" : {
+            "type" : "string"
+          },
+          "inicio" : {
+            "type" : "string"
+          },
+          "modalidad" : {
+            "enum" : [ "PRESENCIAL", "VIRTUAL", "AMBAS" ],
+            "type" : "string"
+          },
+          "sedeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "servicios" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "fin", "inicio", "modalidad", "sedeId", "servicios" ],
         "type" : "object"
       },
       "Uso" : {
@@ -1299,6 +2124,66 @@
         "tags" : [ "catalogo-controller" ]
       }
     },
+    "/api/v1/cierres" : {
+      "get" : {
+        "operationId" : "cierres",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExcepcionVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "feriados-controller" ]
+      },
+      "post" : {
+        "operationId" : "agregarCierre",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CierreNuevo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "feriados-controller" ]
+      }
+    },
+    "/api/v1/cierres/{id}" : {
+      "delete" : {
+        "operationId" : "quitarCierre",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "feriados-controller" ]
+      }
+    },
     "/api/v1/equipo" : {
       "get" : {
         "operationId" : "verEquipo",
@@ -1446,6 +2331,86 @@
           }
         },
         "tags" : [ "equipo-controller" ]
+      }
+    },
+    "/api/v1/feriados" : {
+      "get" : {
+        "operationId" : "feriados",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "anio",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2020,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FeriadoVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "feriados-controller" ]
+      }
+    },
+    "/api/v1/feriados/{id}" : {
+      "put" : {
+        "operationId" : "atenderFeriado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Atencion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "feriados-controller" ]
+      }
+    },
+    "/api/v1/inicio" : {
+      "get" : {
+        "operationId" : "pasosIniciales",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Pasos"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
       }
     },
     "/api/v1/organizacion" : {
@@ -1942,6 +2907,798 @@
           }
         },
         "tags" : [ "clinicas-controller" ]
+      }
+    },
+    "/api/v1/profesionales" : {
+      "get" : {
+        "operationId" : "profesionales",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListaProfesionales"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      },
+      "post" : {
+        "operationId" : "crearProfesional",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionProfesional"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfesionalVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/preferentes" : {
+      "put" : {
+        "operationId" : "preferirProfesionales",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Preferentes"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}" : {
+      "get" : {
+        "operationId" : "profesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfesionalVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarProfesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionProfesional"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfesionalVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/activar" : {
+      "post" : {
+        "operationId" : "activarProfesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/desactivar" : {
+      "post" : {
+        "operationId" : "desactivarProfesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/disponibilidad-efectiva" : {
+      "get" : {
+        "operationId" : "disponibilidadEfectiva",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiaVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/excepciones" : {
+      "get" : {
+        "operationId" : "excepciones",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExcepcionVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      },
+      "post" : {
+        "operationId" : "agregarExcepcion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExcepcionNueva"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/excepciones/{excepcionId}" : {
+      "delete" : {
+        "operationId" : "quitarExcepcion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "excepcionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/foto" : {
+      "delete" : {
+        "operationId" : "quitarFoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      },
+      "get" : {
+        "operationId" : "foto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarFoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "archivo" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "archivo" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "profesionales-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/horario-semanal" : {
+      "get" : {
+        "operationId" : "horarioSemanal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HorarioSemanal"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarHorarioSemanal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionHorario"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HorarioSemanal"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/horario-semanal/{desde}" : {
+      "delete" : {
+        "operationId" : "descartarHorario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "desde",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "horarios-controller" ]
+      }
+    },
+    "/api/v1/profesionales/{id}/servicios" : {
+      "get" : {
+        "operationId" : "serviciosDeProfesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Prestaciones"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      },
+      "put" : {
+        "operationId" : "cambiarServiciosDeProfesional",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Prestaciones"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/sedes" : {
+      "get" : {
+        "operationId" : "sedes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SedeVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sedes-controller" ]
+      },
+      "post" : {
+        "operationId" : "crearSede",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionSede"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SedeVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "sedes-controller" ]
+      }
+    },
+    "/api/v1/sedes/{id}" : {
+      "put" : {
+        "operationId" : "cambiarSede",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionSede"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SedeVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sedes-controller" ]
+      }
+    },
+    "/api/v1/sedes/{id}/activar" : {
+      "post" : {
+        "operationId" : "activarSede",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "sedes-controller" ]
+      }
+    },
+    "/api/v1/sedes/{id}/desactivar" : {
+      "post" : {
+        "operationId" : "desactivarSede",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "sedes-controller" ]
+      }
+    },
+    "/api/v1/servicios" : {
+      "get" : {
+        "operationId" : "servicios",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServicioVista"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      },
+      "post" : {
+        "operationId" : "crearServicio",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServicioNuevo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/servicios/desde-plantillas" : {
+      "post" : {
+        "operationId" : "crearDesdePlantillas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesdePlantillas"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/servicios/plantillas" : {
+      "get" : {
+        "operationId" : "plantillas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Plantilla"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/servicios/{id}" : {
+      "put" : {
+        "operationId" : "cambiarServicio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EdicionServicio"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/servicios/{id}/activar" : {
+      "post" : {
+        "operationId" : "activarServicio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
+      }
+    },
+    "/api/v1/servicios/{id}/desactivar" : {
+      "post" : {
+        "operationId" : "desactivarServicio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "servicios-controller" ]
       }
     },
     "/api/v1/suscripcion" : {

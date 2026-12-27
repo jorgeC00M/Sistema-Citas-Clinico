@@ -44,6 +44,7 @@ class SesionController {
     private final CambiarOrganizacion cambiar;
     private final Limites limites;
     private final boolean cookieSegura;
+    private final int ingresosPorIp;
 
     SesionController(IniciarSesion iniciar, RenovarSesion renovar, CerrarSesion cerrar, CambiarOrganizacion cambiar,
             Limites limites, PropiedadesAcceso propiedades) {
@@ -53,6 +54,7 @@ class SesionController {
         this.cambiar = cambiar;
         this.limites = limites;
         this.cookieSegura = propiedades.cookieSegura();
+        this.ingresosPorIp = propiedades.ingresosPorIp();
     }
 
     record Credenciales(
@@ -66,7 +68,7 @@ class SesionController {
     @PostMapping("/login")
     ResponseEntity<AccesoEmitido> login(@Valid @RequestBody Credenciales datos) {
         // La cuenta tiene su propio bloqueo; este límite frena a quien prueba muchas cuentas desde un mismo lugar.
-        limites.gastar("login-ip", DatosPeticion.actual().ip(), 30, Duration.ofMinutes(15));
+        limites.gastar("login-ip", DatosPeticion.actual().ip(), ingresosPorIp, Duration.ofMinutes(15));
         return conCookie(iniciar.ejecutar(datos.email().strip(), datos.password()));
     }
 

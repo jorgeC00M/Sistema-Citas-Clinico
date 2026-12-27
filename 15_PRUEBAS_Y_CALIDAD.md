@@ -4,7 +4,7 @@ Cómo probar cada módulo por separado, qué casos no pueden fallar y cómo busc
 
 > **En breve:** para programar, §2 y §4; para probar a mano, §5 y §6; para publicar, §7.
 >
-> **Estado actual:** existen las pruebas de M0 y M1. De CP-PLA-02 está probado lo que ya existe (la suspensión no permite agregar personal y no toca lo demás); se completa en M4 y M5. Cómo ejecutarlas está en `docs/desarrollo.md` §3.
+> **Estado actual:** existen las pruebas de M0, M1 y M2. De CP-DIS-05 está probado que vacaciones y feriados quitan las horas; con la agenda se completa en M4. De CP-PLA-02 está probado lo que ya existe (la suspensión no permite agregar personal y no toca lo demás); se completa en M4 y M5. Cómo ejecutarlas está en `docs/desarrollo.md` §3.
 
 ---
 

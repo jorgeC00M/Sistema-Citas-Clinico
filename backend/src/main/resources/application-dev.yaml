@@ -25,6 +25,7 @@ app:
   acceso:
     jwt-secreto: solo-para-desarrollo-no-usar-en-produccion
     cookie-segura: false
+    ingresos-por-ip: 1000
     registros-por-hora: 1000
   cifrado:
     claves: k1:c29sby1wYXJhLWRlc2Fycm9sbG8tMzItYnl0ZXMhISE=

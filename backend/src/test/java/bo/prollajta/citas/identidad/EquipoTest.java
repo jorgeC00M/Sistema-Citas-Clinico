@@ -38,7 +38,7 @@ class EquipoTest extends PruebaIntegracion {
         var yo = nueva.get("/api/v1/yo").cuerpo();
         assertThat(yo.get("clinicaActivaId").asString()).isEqualTo(clinica.toString());
         assertThat(yo.get("emailVerificado").asBoolean()).isTrue();
-        assertThat(yo.get("permisos").isEmpty()).isTrue();
+        assertThat(yo.get("permisos").toString()).contains("agenda.ver").doesNotContain("equipo.gestionar");
     }
 
     @Test
@@ -105,6 +105,23 @@ class EquipoTest extends PruebaIntegracion {
         assertThat(r.codigo()).isEqualTo("LIMITE_DEL_PLAN");
     }
 
+    /** Se quita el acceso, no la agenda: vuelve a su mismo perfil. */
+    @Test
+    void unMiembroQuePasaAAtenderRecibeUnSoloPerfil() {
+        UUID clinica = clinica("CLINICA");
+        Persona persona = crearMiembro(clinica, "ADMIN");
+        Navegador admin = entrar(persona);
+        for (var roles : List.of(List.of("ADMIN", "PROFESIONAL"), List.of("ADMIN"), List.of("ADMIN", "PROFESIONAL"))) {
+            assertThat(admin.put("/api/v1/equipo/miembros/" + miembroId(persona) + "/roles", Map.of("roles", roles)).estado()).isEqualTo(204);
+            admin.renovar();
+        }
+        var lista = admin.get("/api/v1/profesionales").cuerpo().get("profesionales");
+        assertThat(lista.size()).isEqualTo(1);
+        assertThat(lista.at("/0/soyYo").asBoolean()).isTrue();
+        assertThat(admin.post(INVITACIONES, Map.of("email", nuevoEmail(), "roles", List.of("PROFESIONAL"))).cuerpo()
+                .at("/error/detalles/nombreProfesional").asString()).isNotEmpty();
+    }
+
     /** CP-PER-04. */
     @Test
     void suspenderCortaElAccesoEnLaSiguienteAccion() {
@@ -159,7 +176,8 @@ class EquipoTest extends PruebaIntegracion {
     }
 
     private static Navegador.Respuesta invitar(Navegador admin, String email, String rol) {
-        return admin.post(INVITACIONES, Map.of("email", email, "roles", List.of(rol)));
+        return admin.post(INVITACIONES, rol.equals("PROFESIONAL")
+                ? Map.of("email", email, "roles", List.of(rol), "nombreProfesional", "Dr. Nuevo") : Map.of("email", email, "roles", List.of(rol)));
     }
 
     private Navegador.Respuesta aceptar(String token) {

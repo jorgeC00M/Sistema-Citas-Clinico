@@ -63,7 +63,26 @@ class OrganizacionesServicio implements Organizaciones {
     public Operacion bloquear() {
         UUID id = ContextoOrganizacion.organizacionObligatoria();
         var suscripcion = suscripciones.bloquear(id);
-        return new Operacion(clinicas.leer(id).estado() != Clinica.Estado.ACTIVA,
-                suscripciones.plan(suscripcion.plan()).maxProfesionales());
+        var plan = suscripciones.plan(suscripcion.plan());
+        return new Operacion(clinicas.leer(id).estado() != Clinica.Estado.ACTIVA, plan.maxProfesionales(), plan.maxSedes());
+    }
+
+    @Override
+    public Limites limites() {
+        var suscripcion = suscripciones.leer(ContextoOrganizacion.organizacionObligatoria());
+        return new Limites(suscripciones.plan(suscripcion.plan()).maxProfesionales(),
+                suscripcion.porBajar(reloj.instant()) ? suscripciones.plan(Suscripcion.PLAN_GRATIS).maxProfesionales() : null);
+    }
+
+    @Override
+    public void exigirEspecialidades(Collection<String> codigos) {
+        if (codigos.stream().anyMatch(c -> clinicas.perfilDe(c).isEmpty())) {
+            throw ErrorNegocio.campo("especialidades", "Elige una especialidad de la lista.");
+        }
+    }
+
+    @Override
+    public int trasladoMinimoMin() {
+        return clinicas.reglas(ContextoOrganizacion.organizacionObligatoria()).trasladoMinimoMin();
     }
 }

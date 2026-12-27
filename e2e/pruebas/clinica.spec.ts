@@ -1,19 +1,7 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { codigoDelCorreo, correoNuevo, ingresar, PASSWORD, sinDesborde } from "./ayuda";
+import { expect, test } from "@playwright/test";
+import { codigoDelCorreo, correoNuevo, ingresar, PASSWORD, registrar, seccion, sinDesborde } from "./ayuda";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
-
-const seccion = (page: Page, nombre: string) =>
-  page.getByRole("navigation", { name: "Configuración" }).getByRole("link", { name: nombre }).click();
-
-/** Clínica nueva para no depender de otras pruebas. */
-async function registrar(request: APIRequestContext, email: string, clinica: string) {
-  const datos = { nombre: "Rosa", apellido: "Vargas", email, telefono: "71234567", password: PASSWORD, clinica };
-  const r = await request.post("/api/v1/auth/registro", {
-    data: { ...datos, tipo: "CLINICA", especialidad: "PEDIATRIA", ciudad: "Sucre" },
-  });
-  expect(r.status()).toBe(201);
-}
 
 test("registra una clínica, confirma el correo e invita a alguien que luego pierde el acceso", async ({ page, request, browser }, info) => {
   const email = correoNuevo("rosa");
@@ -42,8 +30,10 @@ test("registra una clínica, confirma el correo e invita a alguien que luego pie
   expect(await logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await sinDesborde(page);
   await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByRole("heading", { name: "¿Dónde atiendes?" })).toBeVisible();
+  await page.getByRole("link", { name: "Ahora no" }).click();
   await expect(page.getByRole("heading", { name: "Hola, Rosa" })).toBeVisible();
-  await expect(page.getByText("Completa los datos de tu clínica")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Datos de la clínica listo" })).toBeVisible();
 
   await expect(page.getByText("Confirma tu correo con el enlace")).toBeVisible();
   await page.goto(`/verificar#${await codigoDelCorreo(request, email, "verificar")}`);

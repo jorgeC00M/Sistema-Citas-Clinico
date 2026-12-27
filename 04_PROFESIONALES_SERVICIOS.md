@@ -22,55 +22,45 @@ Prefijo de requisitos: **PRO**.
 ## 1. Modelo de datos
 
 ```
-especialidad (global, ampliable por organización)
-  id, nombre (Medicina general, Odontología, Ortodoncia, Pediatría, Ginecología, Psicología,
-  Nutrición, Fisioterapia, Dermatología, Cardiología, Oftalmología, ...), slug, icono,
-  organizacion_id (null = global)
+sede
+  id, organizacion_id, nombre, direccion, referencia, ciudad, departamento (decide los feriados),
+  latitud, longitud, telefono, whatsapp, zona_horaria, instrucciones_llegada, activa, version
 
 profesional
-  id, organizacion_id, nombre_publico ("Dra. Ana Rojas"), titulo (Dr./Dra./Lic./Od.),
-  especialidades (ids), matricula_profesional, colegio (ej. Colegio Médico de Cochabamba),
-  foto_url, biografia (máx. 600 car.), idiomas, genero (opcional, para filtros),
-  color_agenda, slug (único en la organización), visible_online, acepta_nuevos_pacientes,
-  orden, activo
+  id, organizacion_id, usuario_id (null = no usa el sistema), nombre_publico, titulo,
+  especialidades (códigos del catálogo de `02`), matricula, colegio, biografia (máx. 600), idiomas,
+  foto_id, slug (único en la organización), color, visible_online, acepta_nuevos_pacientes,
+  activo, preferente (PLT-08), version, horario_version
 
-sede
-  id, organizacion_id, nombre, direccion, referencia ("frente a la plaza…"), ciudad,
-  latitud, longitud, telefono, whatsapp, zona_horaria, instrucciones_llegada, activa
-
-recurso                         -- plan Clínica
-  id, organizacion_id, sede_id, nombre ("Consultorio 2", "Sillón dental 1", "Ecógrafo"),
-  tipo (SALA|SILLON|EQUIPO), capacidad (default 1), activo
+plantilla_servicio (global)
+  id, especialidad, nombre, categoria, duracion_min, buffer_despues_min, modalidad, solo_pacientes_existentes
 
 servicio
-  id, organizacion_id, nombre, descripcion_publica, categoria, especialidad_id,
-  duracion_min, buffer_antes_min, buffer_despues_min,
-  precio_centavos (null = "a consultar"), mostrar_precio,
-  modalidad (PRESENCIAL|VIRTUAL|AMBAS),
-  adelanto_tipo (NINGUNO|MONTO|PORCENTAJE|TOTAL), adelanto_valor,
-  visible_online, requiere_aprobacion (override), solo_pacientes_existentes,
-  instrucciones_previas ("Venir en ayunas 8 h"), nombre_sensible (bool: en mensajes se muestra "consulta"),
-  recall_dias (null = sin control periódico), color, activo, orden
+  id, organizacion_id, nombre (único entre los activos), descripcion, categoria, especialidad,
+  duracion_min, buffer_antes_min, buffer_despues_min, precio_centavos (null = "a consultar"), mostrar_precio,
+  modalidad (PRESENCIAL|VIRTUAL|AMBAS), visible_online, requiere_aprobacion (null = lo de la clínica),
+  solo_pacientes_existentes, instrucciones_previas,
+  nombre_sensible (en mensajes se muestra "consulta"), activo, version
 
-servicio_profesional            -- quién presta el servicio y con qué ajustes
-  servicio_id, profesional_id, duracion_min (override), precio_centavos (override), activo
+servicio_profesional            -- quién lo presta y con qué ajustes (null = los del servicio)
+  servicio_id, profesional_id, duracion_min, precio_centavos
 
-servicio_recurso                -- qué recursos necesita
-  servicio_id, tipo_recurso o recurso_id, cantidad
-
-horario_semanal                 -- plantilla recurrente
-  id, profesional_id, sede_id, dia_semana (1=lunes..7), hora_inicio, hora_fin,
-  servicios_permitidos (null = todos), modalidad (PRESENCIAL|VIRTUAL|AMBAS),
-  vigente_desde, vigente_hasta (null = indefinido)
+horario                         -- semana que vale desde una fecha hasta que empiece la siguiente
+  id, profesional_id, desde
+horario_bloque
+  id, horario_id, sede_id, dia (1=lunes..7), inicio, fin, modalidad, servicios (vacío = todos)
 
 excepcion_horario               -- cambios puntuales
-  id, profesional_id (null = toda la sede/organización), sede_id, tipo (BLOQUEO|HORARIO_EXTRA),
-  inicio (timestamptz), fin, motivo ("Vacaciones", "Congreso"), recurrente_anual, creado_por
+  id, profesional_id (null = todos), sede_id (null = todas), tipo (BLOQUEO|HORARIO_EXTRA),
+  inicio, fin (timestamptz), motivo, creado_por
 
-feriado (global + por organización)
-  id, fecha, nombre, alcance (NACIONAL|DEPARTAMENTAL), departamento, organizacion_id (null = global)
-  organizacion_feriado_politica: TRABAJA|NO_TRABAJA por feriado (default NO_TRABAJA)
+feriado (global)                -- cómo actualizarlo cada año: infra/runbooks/feriados.md
+  id, fecha, nombre, departamento (null = nacional)
+feriado_trabajado               -- los que esta clínica sí atiende
+  organizacion_id, feriado_id
 ```
+
+**Llega después:** recursos y `servicio_recurso` (M8), adelantos (M7), control periódico `recall_dias` (M8). **No se construyó** por no hacer falta: género del profesional, especialidades propias de cada clínica y bloqueos que se repiten cada año.
 
 ## 2. Requisitos — Profesionales
 
@@ -131,15 +121,38 @@ Pantalla de solo lectura que muestra, para un profesional y una semana, el resul
 
 | Método | Ruta | Permiso |
 |---|---|---|
-| GET/POST | `/profesionales` | `equipo.gestionar` (POST) |
-| GET/PATCH | `/profesionales/:id` | propio o `equipo.gestionar` |
-| GET/POST/PATCH | `/sedes`, `/recursos` | `configuracion.organizacion` |
-| GET/POST/PATCH | `/servicios` | `servicios.gestionar` |
+| GET | `/sedes`, `/profesionales`, `/profesionales/:id`, `/profesionales/:id/servicios`, `/servicios`, `/feriados?anio=` | cualquier miembro |
+| POST, PUT | `/sedes`, `/sedes/:id`, y `/activar`, `/desactivar` | `configuracion.organizacion` |
+| POST | `/profesionales`, `/profesionales/:id/activar`, `/desactivar` | `equipo.gestionar` |
+| PUT | `/profesionales/preferentes` (PLT-08) | `equipo.gestionar` |
+| PUT, DELETE | `/profesionales/:id`, `/profesionales/:id/foto` | `profesionales.editar` (propio o ADMIN) |
+| POST, PUT | `/servicios`, `/servicios/desde-plantillas`, `/servicios/:id`, y `/activar`, `/desactivar` | `servicios.gestionar` |
 | PUT | `/profesionales/:id/servicios` | `servicios.gestionar` |
-| GET/PUT | `/profesionales/:id/horario-semanal` | `horarios.configurar` |
-| GET/POST/DELETE | `/profesionales/:id/excepciones` | `agenda.bloquear_horario` |
-| GET | `/profesionales/:id/disponibilidad-efectiva?semana=2026-W52` | `agenda.ver` |
-| GET | `/feriados?anio=2027` | autenticado |
+| GET | `/profesionales/:id/horario-semanal`, `/excepciones`, `/disponibilidad-efectiva?desde=` (7 días) | `agenda.ver` |
+| PUT, DELETE | `/profesionales/:id/horario-semanal`, `/horario-semanal/:desde` (descarta uno futuro) | `horarios.configurar` |
+| POST, DELETE | `/profesionales/:id/excepciones` | `agenda.bloquear_horario` |
+| GET, POST, DELETE | `/cierres` (para toda la clínica o una sede) | `configuracion.organizacion` |
+| PUT | `/feriados/:id` (si se atiende) | `configuracion.organizacion` |
+| GET | `/inicio` (qué pasos del asistente faltan) | `configuracion.organizacion` |
+
+### Reglas que se precisaron al construir
+
+- Un horario nuevo reemplaza al vigente desde su fecha; los que ya tenían una fecha posterior no cambian. Lo pasado no se edita.
+- Un bloqueo gana siempre a un horario extra. En feriado no se puede agregar horario extra sin marcar antes que la clínica atiende.
+- Un bloque empieza y termina el mismo día: no hay turnos que crucen la medianoche.
+- No se puede cerrar una sede con horarios vigentes o futuros, ni la última.
+- Desactivar conserva horario, servicios y perfil. Quitar el acceso a un usuario **no** desactiva su agenda.
+- El motivo de una ausencia puede revelar un dato de salud: no se copia a la auditoría y la pantalla pide no escribirlo.
+- El mapa carga imágenes de OpenStreetMap solo cuando alguien lo abre.
+
+### Qué falta y dónde llega
+
+| Requisito | Falta | Llega en |
+|---|---|---|
+| PRO-02, PRO-03, PRO-11, "Cómo llegar" | Página pública y filtros de la reserva | M5 |
+| PRO-04, PRO-16, PRO-19 | Mostrar las citas afectadas y decidir qué hacer; eventos `HorarioCambiado` y `ProfesionalDesactivado` | M4 |
+| PRO-08 | Bloquear en la agenda la preparación y la limpieza (hoy solo se guardan) | M4 |
+| PRO-12 | Enviar las instrucciones en los mensajes | M6 |
 
 ## 8. Criterios de aceptación clave
 

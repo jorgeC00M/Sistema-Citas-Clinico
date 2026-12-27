@@ -13,7 +13,7 @@ import bo.prollajta.citas.identidad.dominio.Rol;
 import bo.prollajta.citas.identidad.dominio.Usuario;
 import bo.prollajta.citas.mensajeria.Correos;
 import bo.prollajta.citas.plataforma.Organizaciones;
-import bo.prollajta.citas.plataforma.Organizaciones.Operacion;
+import bo.prollajta.citas.profesionales.Profesionales;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -38,6 +38,7 @@ public class Equipo {
     private final UsuarioRepositorio usuarios;
     private final Invitaciones invitaciones;
     private final Organizaciones organizaciones;
+    private final Profesionales profesionales;
     private final EstadoAcceso estadoAcceso;
     private final Auditoria auditoria;
     private final Correos correos;
@@ -45,11 +46,12 @@ public class Equipo {
     private final String appUrl;
 
     Equipo(MembresiaRepositorio membresias, UsuarioRepositorio usuarios, Invitaciones invitaciones, Organizaciones organizaciones,
-            EstadoAcceso estadoAcceso, Auditoria auditoria, Correos correos, Clock reloj, @Value("${app.url}") String appUrl) {
+            Profesionales profesionales, EstadoAcceso estadoAcceso, Auditoria auditoria, Correos correos, Clock reloj, @Value("${app.url}") String appUrl) {
         this.membresias = membresias;
         this.usuarios = usuarios;
         this.invitaciones = invitaciones;
         this.organizaciones = organizaciones;
+        this.profesionales = profesionales;
         this.estadoAcceso = estadoAcceso;
         this.auditoria = auditoria;
         this.correos = correos;
@@ -69,8 +71,12 @@ public class Equipo {
 
     public record Vista(List<Miembro> miembros, List<Invitacion> invitaciones, Instant ahora) {}
 
-    public void invitar(String email, List<Rol> roles) {
-        var clinica = bloquearActiva();
+    /**
+     * @param profesionalId perfil ya creado que recibirá esta persona, o nulo
+     * @param nombreProfesional para crearle un perfil nuevo, o nulo
+     */
+    public void invitar(String email, List<Rol> roles, UUID profesionalId, String nombreProfesional) {
+        organizaciones.bloquear().exigirActiva();
         usuarios.porEmail(email).ifPresent(u -> {
             if (!membresias.findByUsuarioId(u.id()).isEmpty()) {
                 throw ErrorNegocio.campo("email", "Esa persona ya está en tu equipo.");
@@ -83,23 +89,33 @@ public class Equipo {
             }
             invitaciones.anular(anterior.id(), ahora);
         });
-        if (roles.contains(Rol.PROFESIONAL)) {
-            exigirCupo(clinica, null);
-        }
-        var invitacion = new Invitacion(Ids.nuevo(), email, roles, ahora.plus(Invitacion.VIGENCIA));
+        UUID perfil = roles.contains(Rol.PROFESIONAL) ? perfilPara(profesionalId, nombreProfesional) : null;
+        var invitacion = new Invitacion(Ids.nuevo(), email, roles, perfil, ahora.plus(Invitacion.VIGENCIA));
         var secreto = SecretoAleatorio.nuevo();
         invitaciones.crear(invitacion, secreto.hash(), yo(), ahora);
         auditoria.registrar("INVITACION_ENVIADA", "invitacion", invitacion.id(), Map.of("roles", roles));
         enviar(invitacion, secreto);
     }
 
+    /** El perfil existe desde que se invita: así ocupa su lugar en el plan y ya se puede preparar su agenda (USR-11). */
+    private UUID perfilPara(UUID profesionalId, String nombre) {
+        if (profesionalId == null && nombre == null) {
+            throw ErrorNegocio.campo("nombreProfesional", "Escribe su nombre.");
+        }
+        if (profesionalId == null) {
+            return profesionales.crear(nombre);
+        }
+        if (!profesionales.sinUsuario(profesionalId)
+                || invitaciones.abiertas().stream().anyMatch(i -> profesionalId.equals(i.profesionalId()))) {
+            throw ErrorNegocio.campo("profesionalId", "Ese perfil ya es de otra persona.");
+        }
+        return profesionalId;
+    }
+
     /** Reinicia los 7 días. El enlace anterior deja de servir. */
     public void reenviar(UUID invitacionId) {
-        var clinica = bloquearActiva();
+        organizaciones.bloquear().exigirActiva();
         var invitacion = abierta(invitacionId);
-        if (invitacion.roles().contains(Rol.PROFESIONAL)) {
-            exigirCupo(clinica, invitacionId);
-        }
         var secreto = SecretoAleatorio.nuevo();
         invitaciones.renovar(invitacionId, secreto.hash(), reloj.instant().plus(Invitacion.VIGENCIA));
         auditoria.registrar("INVITACION_REENVIADA", "invitacion", invitacionId);
@@ -113,7 +129,7 @@ public class Equipo {
     }
 
     public void cambiarRoles(UUID membresiaId, List<Rol> roles) {
-        var clinica = organizaciones.bloquear();
+        organizaciones.bloquear();
         var miembro = miembro(membresiaId);
         if (roles.equals(miembro.roles())) {
             return;
@@ -122,7 +138,7 @@ public class Equipo {
             exigirOtroAdmin(miembro);
         }
         if (miembro.activa() && roles.contains(Rol.PROFESIONAL) && !miembro.roles().contains(Rol.PROFESIONAL)) {
-            exigirCupo(clinica, null);
+            darPerfil(miembro);
         }
         auditoria.registrar("ROLES_CAMBIADOS", "membresia", membresiaId, Map.of("antes", miembro.roles(), "despues", roles));
         miembro.cambiarRoles(roles);
@@ -146,45 +162,23 @@ public class Equipo {
     }
 
     public void reactivar(UUID membresiaId) {
-        var clinica = bloquearActiva();
+        organizaciones.bloquear().exigirActiva();
         var miembro = miembro(membresiaId);
         if (miembro.activa()) {
             return;
         }
         if (miembro.roles().contains(Rol.PROFESIONAL)) {
-            exigirCupo(clinica, null);
+            darPerfil(miembro);
         }
         miembro.reactivar();
         auditoria.registrar("MIEMBRO_REACTIVADO", "membresia", membresiaId);
         estadoAcceso.olvidar(miembro.usuarioId());
     }
 
-    /**
-     * Límite de profesionales del plan (USR-12). Las invitaciones vigentes también ocupan lugar.
-     *
-     * @param sinContar invitación que se está reenviando o aceptando
-     */
-    void exigirCupo(Operacion clinica, UUID sinContar) {
-        if (clinica.maxProfesionales() == null) {
-            return;
-        }
-        var ahora = reloj.instant();
-        long ocupados = membresias.findByOrganizacionId(clinicaId()).stream().filter(m -> m.activaCon(Rol.PROFESIONAL)).count()
-                + invitaciones.abiertas().stream()
-                        .filter(i -> i.vigente(ahora) && i.roles().contains(Rol.PROFESIONAL) && !i.id().equals(sinContar)).count();
-        if (ocupados >= clinica.maxProfesionales()) {
-            throw ErrorNegocio.regla("LIMITE_DEL_PLAN", clinica.maxProfesionales() == 1
-                    ? "Tu plan incluye 1 profesional. Cambia de plan para agregar más."
-                    : "Tu plan incluye " + clinica.maxProfesionales() + " profesionales. Cambia de plan para agregar más.");
-        }
-    }
-
-    Operacion bloquearActiva() {
-        var clinica = organizaciones.bloquear();
-        if (clinica.suspendida()) {
-            throw ErrorNegocio.regla("CLINICA_SUSPENDIDA", "La cuenta de la clínica está suspendida. No se puede agregar personal.");
-        }
-        return clinica;
+    /** Si es otra vez profesional, vuelve a su mismo perfil. El límite del plan lo revisa `profesionales`. */
+    private void darPerfil(Membresia miembro) {
+        var u = usuarios.findById(miembro.usuarioId()).orElseThrow(ErrorNegocio::noEncontrado);
+        profesionales.darPerfil(u.id(), u.nombre() + " " + u.apellido());
     }
 
     private void exigirOtroAdmin(Membresia miembro) {
